@@ -30,4 +30,15 @@ final class AudioRingBufferTests: XCTestCase {
         b.append([Float](repeating: 1.0, count: 320))
         XCTAssertEqual(b.rms(lastSamples: 320), 1.0, accuracy: 1e-4)
     }
+
+    func testWrapAroundRetainsLatestAndClampsEvicted() {
+        let b = AudioRingBuffer(capacity: 100)
+        b.append((0..<150).map { Float($0) })       // overflow: oldest 50 evicted
+        XCTAssertEqual(b.totalAppended, 150)
+        let tail = b.samples(from: 100, to: 150)    // retained window
+        XCTAssertEqual(tail.count, 50)
+        XCTAssertEqual(tail.first, 100)
+        XCTAssertEqual(tail.last, 149)
+        XCTAssertEqual(b.samples(from: 0, to: 50), [])   // evicted indices clamp to empty
+    }
 }

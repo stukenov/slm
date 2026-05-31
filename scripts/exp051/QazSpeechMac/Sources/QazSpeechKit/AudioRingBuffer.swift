@@ -10,10 +10,14 @@ public final class AudioRingBuffer {
     private let capacity: Int
     private var head = 0                 // next write position (mod capacity)
     private var filled = false
-    public private(set) var totalAppended = 0
+    private var _totalAppended = 0
     private let q = DispatchQueue(label: "qaz.ringbuffer")
 
+    /// Total samples ever appended. Synchronized read — guarded by the serial queue.
+    public var totalAppended: Int { q.sync { _totalAppended } }
+
     public init(capacity: Int) {
+        precondition(capacity > 0, "AudioRingBuffer capacity must be > 0")
         self.capacity = capacity
         self.storage = [Float](repeating: 0, count: capacity)
     }
@@ -25,21 +29,24 @@ public final class AudioRingBuffer {
                 head = (head + 1) % capacity
                 if head == 0 { filled = true }
             }
-            totalAppended += samples.count
+            _totalAppended += samples.count
         }
     }
 
     /// Absolute global index of the oldest sample still in the buffer.
-    private var oldestGlobalIndex: Int { filled ? totalAppended - capacity : 0 }
+    /// Must be called from within `q.sync`.
+    private var oldestGlobalIndex: Int { filled ? _totalAppended - capacity : 0 }
 
     /// Samples in global-index range [from, to) (clamped to what's retained).
     public func samples(from: Int, to: Int) -> [Float] {
         q.sync {
-            let lo = max(from, oldestGlobalIndex), hi = min(to, totalAppended)
+            let lo = max(from, oldestGlobalIndex), hi = min(to, _totalAppended)
             guard hi > lo else { return [] }
             var out = [Float](); out.reserveCapacity(hi - lo)
             for g in lo..<hi {
-                let pos = (head - (totalAppended - g) + capacity * 2) % capacity
+                // + capacity * 2 keeps the operand non-negative before %, avoiding
+                // Swift's truncated-toward-zero modulo on a negative dividend.
+                let pos = (head - (_totalAppended - g) + capacity * 2) % capacity
                 out.append(storage[pos])
             }
             return out
@@ -48,11 +55,13 @@ public final class AudioRingBuffer {
 
     public func lastSamples(seconds: Double, sampleRate: Int) -> [Float] {
         let n = Int(seconds * Double(sampleRate))
-        return samples(from: max(0, totalAppended - n), to: totalAppended)
+        let total = totalAppended   // synchronized snapshot; samples() re-clamps inside its own q.sync
+        return samples(from: max(0, total - n), to: total)
     }
 
     public func rms(lastSamples n: Int) -> Float {
-        let s = samples(from: max(0, totalAppended - n), to: totalAppended)
+        let total = totalAppended   // synchronized snapshot; samples() re-clamps inside its own q.sync
+        let s = samples(from: max(0, total - n), to: total)
         guard !s.isEmpty else { return 0 }
         var ms: Float = 0
         vDSP_measqv(s, 1, &ms, vDSP_Length(s.count))
