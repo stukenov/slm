@@ -1396,3 +1396,149 @@ OUTPUT:  Ғылым мен білімнің ғылымының дамуына қ
 3. **7B токенов достаточно для 500M модели** на казахском (Chinchilla ratio 15.6:1).
 4. **Data pipeline — узкое место**: токенизация заняла сопоставимое время с training (несколько часов на kaznu vs 2.07h на 8×H100).
 5. **Full round-trip verification работает**: пайплайн с `strict=True` + inference verification + external-instance verification предотвратил повторение exp028 инцидента.
+
+---
+
+### EXP-039: Qwen2.5 500M с 256K Morpheme-Aware BPE
+
+**Дата**: 2026-05-13
+**Статус**: 🔄 Обучение запущено
+
+**Цель**: Сравнить 256K morpheme-aware BPE (exp_018 tokenizer) с 100K morphbpe (exp036) на той же архитектуре Qwen2.5. Гипотеза: больший словарь даёт лучшую компрессию для агглютинативного казахского.
+
+#### Архитектура
+
+Qwen2.5 ~498M, идентичная exp036 кроме vocab и слоёв:
+
+| Параметр | exp036 (100K) | exp039 (256K) |
+|---|---|---|
+| vocab_size | 100,000 | 256,000 |
+| hidden_size | 896 | 896 |
+| intermediate_size | 4864 | 4864 |
+| num_hidden_layers | 24 | 18 |
+| num_attention_heads | 14 (GQA 7:1) | 14 (GQA 7:1) |
+| num_key_value_heads | 2 | 2 |
+| max_position_embeddings | 32,768 | 32,768 |
+| rope_theta | 1,000,000 | 1,000,000 |
+| tie_word_embeddings | true | true |
+| embedding params | ~89M | ~229M |
+| transformer params | ~358M | ~268M |
+| **total params** | **447M** | **498M** |
+
+18 слоёв вместо 24: embedding 256K×896 = 229M занимает 46% бюджета модели. Меньше transformer layers — компромисс за больший словарь.
+
+#### Токенизатор
+
+- **HuggingFace**: [`stukenov/sozkz-morphbpe-256k-kk-v1`](https://huggingface.co/stukenov/sozkz-morphbpe-256k-kk-v1)
+- Morpheme-aware byte-level BPE (HyperCLOVA X approach)
+- BiLSTM морфемный сегментатор (qazcorpora) → BPE merges не пересекают границы морфем
+- Обучен в nano/exp/exp_018
+
+#### Данные
+
+- **Источник**: `kz-transformers/multidomain-kazakh-dataset` (~24.9M строк) — тот же корпус, что и exp036
+- **Токенизация**: 16 процессов на kaznu (2×A10), block_size=2048, через `scripts/tokenizer/tokenize_dataset.py`
+- **Результат**: [`stukenov/sozkz-corpus-tokenized-kk-morphbpe256k-v1`](https://huggingface.co/datasets/stukenov/sozkz-corpus-tokenized-kk-morphbpe256k-v1) — **3.10B токенов** (1,511,781 blocks × 2048)
+- **Время токенизации**: 96.3 минуты
+- **Сравнение**: 100K morphbpe давал 3.58B токенов из того же корпуса → 256K даёт на **13.4% меньше** токенов (лучшая компрессия)
+- **Тренировка**: 2 эпохи → **6.2B токенов**, Chinchilla ratio 6.2B/498M ≈ **12.4:1** (exp036 был 15.6:1)
+
+#### Hardware и подключение
+
+- **Провайдер**: CloudRift
+- **Instance ID**: `d1500a62-4ef3-11f1-b207-5b885b726dd6`
+- **Instance name**: `exp039-qwen-500m-256k`
+- **GPU**: 8× Tesla V100 SXM3 32GB
+- **Цена**: $2.32/hr
+- **User**: `riftuser`
+- **IP**: `66.172.10.155`
+
+```bash
+# SSH
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null riftuser@66.172.10.155
+
+# Мониторинг
+ssh riftuser@66.172.10.155 'tail -f /home/riftuser/slm/logs/exp039_qwen_500m_morphbpe256k.log | tr "\r" "\n"'
+
+# GPU status
+ssh riftuser@66.172.10.155 'nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader'
+
+# Screen
+ssh riftuser@66.172.10.155 'screen -ls'
+```
+
+#### Настройка инстанса (V100-специфичное)
+
+1. **NVIDIA driver**: VM image содержит open kernel driver (nvidia-driver-580-server-open) — не поддерживает V100 (CC 7.0). Установлен проприетарный `nvidia-driver-580-server`.
+2. **PyTorch**: torch 2.11+cu128 не поддерживает V100 (CC 7.0, минимум 7.5). Установлен **torch 2.4.0+cu121**.
+3. **Transformers**: 5.8.1 несовместим с torch 2.4. Установлен **transformers 4.46.3**.
+4. **fp16 вместо bf16**: V100 не поддерживает bf16 нативно.
+5. **torch_compile: false**: Volta не поддерживает torch.compile.
+6. **gradient_checkpointing: true**: 256K vocab создаёт огромные logits tensors, без checkpointing OOM.
+7. **batch=1, grad_accum=32**: logits 256K×2048 в fp32 = 2GB per sample. Даже batch=2 может OOM при loss computation (cross_entropy cast to fp32). С 8 GPU и accum=32: effective batch = 524,288 tok/step (как exp036).
+
+#### Обучение
+
+| Параметр | Значение |
+|---|---|
+| Hardware | 8× V100 SXM3 32GB (CloudRift) |
+| Cost (est.) | ~$65 (28h @ $2.32/hr) |
+| Время (est.) | ~28 часов |
+| Total steps (est.) | ~11,800 |
+| Batch size (per GPU) | 1 |
+| Grad accumulation | 32 |
+| Seq length | 2048 |
+| Effective batch | 524,288 tokens/step |
+| Peak LR | 4e-4 (cosine, 500 warmup) |
+| Precision | fp16 |
+| Gradient checkpointing | true |
+| Z-loss | 1e-4 |
+| Screen | `train_exp039` |
+| Log | `/home/riftuser/slm/logs/exp039_qwen_500m_morphbpe256k.log` |
+
+#### Smoke test (10 steps)
+
+- Single GPU: train_loss=12.598, 6.4s/step — **PASS**
+- 8-GPU DDP: train_loss=12.579, eval_loss=12.438, 8.5s/step — **PASS**
+- GPU memory: 21GB/32GB, utilization 94-97%
+
+#### Скрипты
+
+- `configs/experiments/exp039_qwen_500m_morphbpe256k.yaml` — базовый конфиг (bf16, для H100/A100)
+- `configs/experiments/exp039_qwen_500m_morphbpe256k_v100.yaml` — V100 конфиг (fp16, batch=1, grad_checkpoint)
+- `ansible/run_tokenize_exp039.yml` — токенизация на kaznu
+- `src/slm/train.py` — добавлен fallback для PreTrainedTokenizerFast (tokenizer_class: TokenizersBackend не распознаётся AutoTokenizer)
+
+#### Инциденты
+
+1. **V100 open kernel driver**: образ VM содержит `nvidia-driver-580-server-open`, который поддерживает только CC ≥ 7.5. V100 = CC 7.0 → `nvidia.ko probe failed`. Fix: `apt install nvidia-driver-580-server` (проприетарный).
+2. **PyTorch 2.11 vs V100**: `cudaErrorNoKernelImageForDevice` — нет pre-built kernels для SM_70 в torch 2.11. Fix: downgrade до torch 2.4+cu121.
+3. **Transformers 5.x vs torch 2.4**: `infer_schema` ValueError — несовместимость API. Fix: downgrade до transformers 4.46.3.
+4. **OOM на logits**: 256K vocab × 2048 seq × batch → logits.float() при loss computation ест десятки GB. Даже batch=4 OOM на 32GB. Fix: batch=1 + gradient_checkpointing + eval_batch=1.
+5. **TokenizersBackend**: morphbpe-256k tokenizer имеет `tokenizer_class: TokenizersBackend` в tokenizer_config.json — невалидный класс для AutoTokenizer. Fix: fallback через `PreTrainedTokenizerFast(tokenizer_file=...)` в train.py.
+
+#### HuggingFace targets
+
+- Модель: `stukenov/sozkz-core-qwen-500m-kk-base-v2` (или `-morphbpe256k-v1`)
+- Токенизатор: `stukenov/sozkz-morphbpe-256k-kk-v1` ✅
+- Датасет: `stukenov/sozkz-corpus-tokenized-kk-morphbpe256k-v1` ✅
+
+#### Результаты
+
+*Обучение в процессе. Заполнить после завершения.*
+
+---
+
+### EXP-051: macOS / Apple Silicon (M1) нативный порт KK-RU аудио-каскада
+
+**Дата:** 2026-05-31 · **Тип:** инженерный порт + нативное приложение (без обучения) · **Без Qwen.**
+Карта: [`docs/experiments/2026-05-31_exp051_macos_mlx_audio_port.md`](docs/experiments/2026-05-31_exp051_macos_mlx_audio_port.md) · Код: `scripts/exp051/` (+ `QazSpeechMac/`).
+
+Перенос каскада exp050 (`audio → ASR → диаризация → транскрипт → саммари`) с CUDA/kaznu на **Apple M1 (8 ГБ, macOS 26.5)**.
+
+- **ASR:** веса `nvidia/stt_kk_ru_fastconformer_hybrid_large` **портированы в MLX** и запускаются end-to-end на Metal (≈3.14 с на 4.2 с аудио). Конверсия `.nemo`→MLX решена по шагам (LSTM-нейминг, frozen BatchNorm running-stats, conv-layout `(O,I,H,W)→(O,H,W,I)`, дроп preprocessor-буферов). **Остаток:** паритет mel-фронтенда с NeMo (сейчас текст неверный). Для прод-приложения рекомендован **CoreML** (NeMo-экспорт несёт фронтенд, работает на ANE).
+- **Диаризация:** pyannote на **MPS** + нативный Swift VAD-fallback.
+- **Саммари:** codex CLI — без локальной LLM (8 ГБ RAM → стадии последовательно).
+- **Приложение `QazSpeechMac/`:** **чисто нативный Swift** (только Apple-фреймворки: AVFoundation / CoreML / Accelerate / SwiftUI / Foundation), UI на **Liquid Glass** (`.glassEffect`, `GlassEffectContainer`, `.buttonStyle(.glass)`). Собирается чисто (`swift build`, Swift 6.2 / macOS 26).
+
+**Вывод:** стек переносится на M1; единственная нетривиальная работа — ASR-рантайм (MLX-фронтенд-паритет или CoreML-экспорт). Диаризация и саммари переезжают без трения.

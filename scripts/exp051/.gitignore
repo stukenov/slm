@@ -1,0 +1,7 @@
+# exp051 — keep code, not heavyweight/derived artifacts
+.venv_mac/
+models/
+*.log
+QazSpeechMac/.build/
+QazSpeechMac/.swiftpm/
+*.aiff

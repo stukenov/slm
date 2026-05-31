@@ -1,0 +1,63 @@
+# exp051 — macOS / Apple Silicon (M1) native port of the KK-RU audio cascade
+# Engineering/inference experiment (no training). Documents the on-device stack.
+# See: docs/experiments/2026-05-31_exp051_macos_mlx_audio_port.md
+
+experiment:
+  id: exp051
+  name: macos_mlx_audio_port
+  type: inference_port
+  date: 2026-05-31
+  builds_on: [exp049, exp050]
+  no_qwen: true
+
+target:
+  platform: macos
+  chip: apple_m1
+  ram_gb: 8
+  macos: "26.5"
+  swift: "6.2.4"
+  xcode: "26.3"
+
+env:
+  manager: uv
+  python: "3.12"          # system default 3.14 lacks torch/mlx wheels
+  venv: scripts/exp051/.venv_mac
+  mlx_metal: true
+  torch_mps: true
+
+pipeline:
+  asr:
+    model: nvidia/stt_kk_ru_fastconformer_hybrid_large
+    arch: { encoder: ConformerEncoder, d_model: 512, n_layers: 17, attn: rel_pos,
+            decoder: RNNTDecoder, tdt_durations: [0, 1, 2, 3, 4], aux_ctc: true }
+    runtimes:
+      mlx:      { accel: metal, status: runs_e2e, parity: pending_mel_frontend }
+      coreml:   { accel: ane, status: recommended_production }
+    license: CC-BY-4.0
+  diarization:
+    model: pyannote/speaker-diarization-3.1
+    accel: mps
+    native_fallback: energy_vad_rms_zcr_clustering   # Swift, no deps
+  summary:
+    engine: codex_cli                                # no local LLM (8 GB RAM)
+    output: ~/codex_summary_exp051/summary.md
+
+conversion:                                          # NeMo .nemo -> MLX safetensors
+  script: scripts/exp051/convert_nemo_to_mlx.py
+  fixes:
+    - rnnt_lstm_naming: "weight_ih/hh_l0,bias_ih/hh_l0 -> dec_rnn.lstm.0.{Wx,Wh,bias}"
+    - batchnorm_running_stats: "strict=False load + model.update()"
+    - conv_layout: "(O,I,H,W)->(O,H,W,I); (O,I,k)->(O,k,I)"
+    - drop_preprocessor_buffers: [featurizer.fb, featurizer.window]
+  remaining: mel_frontend_parity_with_nemo
+
+app:
+  path: scripts/exp051/QazSpeechMac
+  language: swift
+  deps: none_third_party
+  frameworks: [AVFoundation, CoreML, Accelerate, SwiftUI, Foundation]
+  ui: liquid_glass                                   # .glassEffect / GlassEffectContainer / .buttonStyle(.glass)
+  min_macos: "26.0"
+  builds: true
+
+next: exp052   # finish MLX frontend parity OR CoreML export; CoreML pyannote diarizer; signed .app
