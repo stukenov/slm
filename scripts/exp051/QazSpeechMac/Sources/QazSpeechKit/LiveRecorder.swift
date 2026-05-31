@@ -1,16 +1,20 @@
 import Foundation
 import AVFoundation
+import os
 
 public enum MicPermission { case granted, denied, undetermined }
 
 /// Captures the default input device via AVAudioEngine, converts every tap buffer
 /// to 16 kHz mono Float, and appends into the supplied AudioRingBuffer.
 public final class LiveRecorder {
+    private static let log = Logger(subsystem: "QazSpeech", category: "LiveRecorder")
     private let engine = AVAudioEngine()
     private var converter: AVAudioConverter?
     private let out = AVAudioFormat(commonFormat: .pcmFormatFloat32,
                                     sampleRate: 16000, channels: 1, interleaved: false)!
     public let buffer: AudioRingBuffer
+    /// Count of failed conversions; written only on the single audio thread.
+    public private(set) var conversionFailures = 0
 
     public init(bufferSeconds: Int = 4 * 60 * 60) {           // up to 4h
         buffer = AudioRingBuffer(capacity: 16000 * bufferSeconds)
@@ -27,20 +31,10 @@ public final class LiveRecorder {
         await AVCaptureDevice.requestAccess(for: .audio)
     }
 
-    static func downmixToMono(_ interleaved: [Float], channels: Int) -> [Float] {
-        guard channels > 1 else { return interleaved }
-        var mono = [Float](repeating: 0, count: interleaved.count / channels)
-        for i in mono.indices {
-            var sum: Float = 0
-            for c in 0..<channels { sum += interleaved[i * channels + c] }
-            mono[i] = sum / Float(channels)
-        }
-        return mono
-    }
-
     public func start() throws {
         let input = engine.inputNode
         let inFormat = input.outputFormat(forBus: 0)
+        // AVAudioConverter resamples + downmixes in one pass; it's stateful across calls, so sample-boundary alignment is approximate — fine for rolling-window ASR.
         converter = AVAudioConverter(from: inFormat, to: out)
         input.installTap(onBus: 0, bufferSize: 4096, format: inFormat) { [weak self] buf, _ in
             self?.ingest(buf)
@@ -48,6 +42,7 @@ public final class LiveRecorder {
         try engine.start()
     }
 
+    // removeTap doesn't sync with an in-flight tap callback; [weak self] + queue-safe append keep a stray post-stop buffer harmless.
     public func stop() { engine.inputNode.removeTap(onBus: 0); engine.stop() }
 
     private func ingest(_ inBuf: AVAudioPCMBuffer) {
@@ -60,6 +55,10 @@ public final class LiveRecorder {
         converter.convert(to: outBuf, error: &err) { _, status in
             if fed { status.pointee = .noDataNow; return nil }
             fed = true; status.pointee = .haveData; return inBuf
+        }
+        if let err {
+            conversionFailures += 1
+            Self.log.error("audio convert failed: \(err.localizedDescription, privacy: .public)")
         }
         let n = Int(outBuf.frameLength)
         guard n > 0, let ch = outBuf.floatChannelData?[0] else { return }
