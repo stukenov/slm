@@ -2,12 +2,23 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
+// A SwiftPM executable launches as an accessory by default — force a regular,
+// foregrounded GUI app so the window actually shows and comes to front.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ note: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+}
+
 @main
 struct QazSpeechApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
     var body: some Scene {
         Window("QazSpeech — KK·RU транскрипция (M1)", id: "main") {
-            ContentView()
-                .frame(minWidth: 720, minHeight: 520)
+            ShellView()   // production-ready design prototype (projects → sessions → meeting)
         }
         .windowResizability(.contentMinSize)
     }
