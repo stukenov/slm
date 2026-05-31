@@ -3,30 +3,37 @@ import CoreML
 
 // MARK: - ASR engine interface
 
-protocol ASREngine: Sendable {
+public protocol ASREngine: Sendable {
     func transcribe(_ samples: [Float]) async throws -> String
 }
 
 /// No-op engine so the app builds/runs (diarization-only) before the CoreML model is present.
-struct NullASR: ASREngine {
-    func transcribe(_ samples: [Float]) async throws -> String { "" }
+public struct NullASR: ASREngine {
+    public init() {}
+    public func transcribe(_ samples: [Float]) async throws -> String { "" }
 }
 
 // MARK: - SentencePiece vocab + CTC greedy decode
 
 /// Loads a `vocab.txt` (one subword piece per line, id == line index). NeMo CTC's
 /// blank id is `vocabSize` (last). `▁` marks a word boundary (SentencePiece).
-struct SentencePieceVocab: Sendable {
-    let pieces: [String]
-    var blankId: Int { pieces.count }
+public struct SentencePieceVocab: Sendable {
+    public let pieces: [String]
+    public var blankId: Int { pieces.count }
 
-    init(contentsOf url: URL) throws {
+    /// Load pieces from a file (one piece per line).
+    public init(contentsOf url: URL) throws {
         let raw = try String(contentsOf: url, encoding: .utf8)
         pieces = raw.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     }
 
+    /// In-memory init for testing — pieces[i] is token id i; blank id = pieces.count.
+    public init(pieces: [String]) {
+        self.pieces = pieces
+    }
+
     /// Greedy CTC: collapse consecutive duplicates, drop blanks, detokenize.
-    func decodeCTC(_ ids: [Int]) -> String {
+    public func decodeCTC(_ ids: [Int]) -> String {
         var out: [String] = []
         var prev = -1
         for id in ids {
@@ -48,14 +55,14 @@ struct SentencePieceVocab: Sendable {
 /// The export is fixed-window (CoreML can't run a data-dependent CTC time-dim), so
 /// each call pads/truncates to `window` samples. Validated at 0.77% CER vs NeMo on
 /// the exp050 podcast — see export_coreml.py / validate_coreml.py.
-final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
+public final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
     private let model: MLModel
     private let vocab: SentencePieceVocab
     private let audioInputName: String
     private let lengthInputName: String?
     private let window = 480_000   // 30 s @ 16 kHz — must match coreml_meta.json n_samp
 
-    init(modelURL: URL, vocabURL: URL) throws {
+    public init(modelURL: URL, vocabURL: URL) throws {
         let cfg = MLModelConfiguration()
         cfg.computeUnits = .all   // ANE + GPU + CPU
         model = try MLModel(contentsOf: modelURL, configuration: cfg)
@@ -73,7 +80,7 @@ final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
         lengthInputName = inputs.keys.first { $0.lowercased().contains("len") }
     }
 
-    func transcribe(_ samples: [Float]) async throws -> String {
+    public func transcribe(_ samples: [Float]) async throws -> String {
         guard !samples.isEmpty else { return "" }
         // fixed-window input: copy up to `window` samples, zero-pad the rest
         let audio = try MLMultiArray(shape: [1, NSNumber(value: window)], dataType: .float32)

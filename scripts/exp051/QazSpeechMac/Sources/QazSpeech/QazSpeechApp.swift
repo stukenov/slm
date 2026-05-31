@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
+import QazSpeechKit
 
 // A SwiftPM executable launches as an accessory by default — force a regular,
 // foregrounded GUI app so the window actually shows and comes to front.

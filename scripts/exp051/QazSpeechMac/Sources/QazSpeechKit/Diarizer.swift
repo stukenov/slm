@@ -1,7 +1,7 @@
 import Foundation
 import Accelerate
 
-protocol Diarizer: Sendable {
+public protocol Diarizer: Sendable {
     func diarize(samples: [Float], sampleRate: Int) async throws -> [Turn]
 }
 
@@ -12,15 +12,17 @@ protocol Diarizer: Sendable {
 /// This is a BASELINE — it finds turn boundaries well but speaker attribution is
 /// coarse. The accuracy path is a CoreML-exported pyannote segmentation+embedding
 /// model (see convert_pyannote_to_coreml.py); swap it behind this same protocol.
-struct EnergyVADDiarizer: Diarizer {
-    var frame = 320          // 20 ms @ 16 kHz
-    var hop = 160            // 10 ms
-    var energyK: Float = 1.6 // speech threshold = energyK * median frame RMS
-    var minTurn = 0.40       // drop turns shorter than this (s)
-    var mergeGap = 0.30      // merge same-speech gaps under this (s)
-    var newSpeakerDist: Float = 0.35  // cosine distance above which a segment starts a new speaker
+public struct EnergyVADDiarizer: Diarizer {
+    public var frame = 320          // 20 ms @ 16 kHz
+    public var hop = 160            // 10 ms
+    public var energyK: Float = 1.6 // speech threshold = energyK * median frame RMS
+    public var minTurn = 0.40       // drop turns shorter than this (s)
+    public var mergeGap = 0.30      // merge same-speech gaps under this (s)
+    public var newSpeakerDist: Float = 0.35  // cosine distance above which a segment starts a new speaker
 
-    func diarize(samples: [Float], sampleRate: Int) async throws -> [Turn] {
+    public init() {}
+
+    public func diarize(samples: [Float], sampleRate: Int) async throws -> [Turn] {
         let sr = Float(sampleRate)
         // 1) per-frame RMS + ZCR
         var rms: [Float] = [], zcr: [Float] = []

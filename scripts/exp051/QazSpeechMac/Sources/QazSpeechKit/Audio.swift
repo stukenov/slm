@@ -1,11 +1,11 @@
 import Foundation
 import AVFoundation
 
-enum AudioError: Error { case decodeFailed }
+public enum AudioError: Error { case decodeFailed }
 
 /// Decodes any audio file to 16 kHz mono Float32 — the input format every stage expects.
-enum AudioLoader {
-    static func loadMono16k(url: URL) throws -> [Float] {
+public enum AudioLoader {
+    public static func loadMono16k(url: URL) throws -> [Float] {
         let file = try AVAudioFile(forReading: url)
         let src = file.processingFormat
         guard let out = AVAudioFormat(commonFormat: .pcmFormatFloat32,
