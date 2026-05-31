@@ -1,9 +1,56 @@
 import SwiftUI
 
+// MARK: - Formal document state (in-memory)
+
+enum FormalStatus { case draft, finalSigned }
+
+@MainActor
+@Observable
+final class FormalDoc {
+    var status: FormalStatus = .draft
+    var generated = false
+    var rebuildCount = 0
+    var versions: [String] = []
+    var showVersions = false
+
+    /// "Сформировать официальный" — mark the document generated.
+    func generate() {
+        generated = true
+        appendVersion("Сформировано")
+    }
+
+    /// "Пересобрать" — re-mark generated and bump a subtle counter.
+    func rebuild() {
+        generated = true
+        rebuildCount += 1
+        appendVersion("Пересобрано")
+    }
+
+    /// "Финализировать" / "Снять финализацию" — flip status and record a version.
+    func finalize() {
+        status = .finalSigned
+        appendVersion("Финализирован")
+    }
+
+    func unfinalize() {
+        status = .draft
+        appendVersion("Финализация снята")
+    }
+
+    private func appendVersion(_ label: String) {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ru_RU")
+        f.dateFormat = "d MMM HH:mm:ss"
+        versions.insert("\(label) — \(f.string(from: Date()))", at: 0)
+    }
+}
+
 // KZ legally-significant Официальный протокол — editable rendering (prototype, static).
 struct OfficialProtocolView: View {
     @State private var lang = "Рус"
     @State private var showReq = true
+    @State private var doc = FormalDoc()
+    @State private var confirmFinalize = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s5) {
@@ -19,7 +66,16 @@ struct OfficialProtocolView: View {
 
     private var statusRow: some View {
         HStack {
-            pill("Черновик", "doc.badge.ellipsis", .orange)
+            switch doc.status {
+            case .draft:
+                pill("Черновик", "doc.badge.ellipsis", .orange)
+            case .finalSigned:
+                pill("Подписан", "checkmark.seal.fill", .accentColor)
+            }
+            if doc.rebuildCount > 0 {
+                Text("· пересобран ×\(doc.rebuildCount)")
+                    .font(.caption2).foregroundStyle(.tertiary)
+            }
             Spacer()
             Picker("", selection: $lang) { Text("Рус").tag("Рус"); Text("Қаз").tag("Қаз"); Text("Оба").tag("Оба") }
                 .pickerStyle(.segmented).fixedSize().labelsHidden()
@@ -93,15 +149,74 @@ struct OfficialProtocolView: View {
     private var actions: some View {
         VStack(alignment: .leading, spacing: Theme.s2) {
             HStack(spacing: Theme.s3) {
-                Button { } label: { Text("Сформировать официальный") }.buttonStyle(.glass).controlSize(.small)
-                Button { } label: { Text("Пересобрать") }.buttonStyle(.glass).controlSize(.small)
-                Button { } label: { Label("Финализировать", systemImage: "checkmark.seal") }
+                Button { withAnimation(Theme.easeStandard) { doc.generate() } } label: {
+                    Text("Сформировать официальный")
+                }
+                .buttonStyle(.glass).controlSize(.small)
+                .accessibilityIdentifier("btn.formalGenerate")
+
+                Button { withAnimation(Theme.easeStandard) { doc.rebuild() } } label: {
+                    Text("Пересобрать")
+                }
+                .buttonStyle(.glass).controlSize(.small)
+                .accessibilityIdentifier("btn.formalRebuild")
+
+                finalizeButton
+
+                Button { doc.showVersions = true } label: { Text("Версии") }
                     .buttonStyle(.glass).controlSize(.small)
-                Button { } label: { Text("Версии") }.buttonStyle(.glass).controlSize(.small)
+                    .accessibilityIdentifier("btn.formalVersions")
+            }
+            if doc.generated {
+                Text("✓ сформировано").font(.caption2).foregroundStyle(.secondary)
             }
             Text("🔒 — отредактировано вручную (codex не перезапишет) · ✎ codex — сгенерировано, можно править")
                 .font(.caption2).foregroundStyle(.tertiary)
         }
+        .confirmationDialog("Финализировать протокол?", isPresented: $confirmFinalize, titleVisibility: .visible) {
+            Button("Финализировать") { withAnimation(Theme.easeStandard) { doc.finalize() } }
+            Button("Отмена", role: .cancel) { }
+        } message: {
+            Text("После финализации документ помечается как подписанный.")
+        }
+        .sheet(isPresented: $doc.showVersions) { versionsSheet }
+    }
+
+    @ViewBuilder private var finalizeButton: some View {
+        switch doc.status {
+        case .draft:
+            Button { confirmFinalize = true } label: {
+                Label("Финализировать", systemImage: "checkmark.seal")
+            }
+            .buttonStyle(.glass).controlSize(.small)
+            .accessibilityIdentifier("btn.formalFinalize")
+        case .finalSigned:
+            Button { withAnimation(Theme.easeStandard) { doc.unfinalize() } } label: {
+                Label("Снять финализацию", systemImage: "seal.slash")
+            }
+            .buttonStyle(.glass).controlSize(.small)
+            .accessibilityIdentifier("btn.formalFinalize")
+        }
+    }
+
+    private var versionsSheet: some View {
+        VStack(alignment: .leading, spacing: Theme.s4) {
+            HStack {
+                Text("Версии").font(.headline)
+                Spacer()
+                Button("Готово") { doc.showVersions = false }.buttonStyle(.glass).controlSize(.small)
+            }
+            if doc.versions.isEmpty {
+                Text("пока нет версий").foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List(Array(doc.versions.enumerated()), id: \.offset) { _, v in
+                    Text(v).font(.callout)
+                }
+            }
+        }
+        .padding(Theme.s7)
+        .frame(minWidth: 360, minHeight: 280)
     }
 
     // helpers

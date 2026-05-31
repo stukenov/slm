@@ -2,8 +2,7 @@ import SwiftUI
 
 struct ShellView: View {
     @State private var scene: DemoScene = Demo.scenes[0]
-    @State private var selectedProject: Demo.Project.ID?
-    @State private var selectedSession: Demo.Session.ID?
+    @State private var store = ProjectStore()
 
     var body: some View {
         NavigationSplitView {
@@ -20,14 +19,14 @@ struct ShellView: View {
 
     // MARK: sidebar — Проекты
     private var sidebar: some View {
-        List(selection: $selectedProject) {
+        List(selection: $store.selectedProjectID) {
             Section {
                 ForEach(Demo.smartLists, id: \.0) { item in
                     Label(item.0, systemImage: item.1).foregroundStyle(.secondary)
                 }
             }
             Section("Проекты") {
-                ForEach(Demo.projects) { p in
+                ForEach(store.projects) { p in
                     Label {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(p.name).lineLimit(1)
@@ -40,15 +39,16 @@ struct ShellView: View {
         }
         .navigationTitle("Проекты")
         .safeAreaInset(edge: .bottom) {
-            Button { } label: { Label("Новый проект", systemImage: "plus") }
+            Button { store.addProject() } label: { Label("Новый проект", systemImage: "plus") }
                 .buttonStyle(.glass).padding(Theme.s3)
+                .accessibilityIdentifier("btn.newProject")
         }
     }
 
     // MARK: content — Сессии
     private var sessions: some View {
-        List(selection: $selectedSession) {
-            ForEach(Demo.sessions) { s in
+        List(selection: $store.selectedSessionID) {
+            ForEach(store.sessions) { s in
                 HStack(spacing: Theme.s3) {
                     Image(systemName: s.symbol).foregroundStyle(tintFor(s.tint)).frame(width: 18)
                     VStack(alignment: .leading, spacing: 1) {
@@ -63,8 +63,12 @@ struct ShellView: View {
         .navigationTitle("АО «КазТрансСтрой»")
         .safeAreaInset(edge: .top) {
             HStack(spacing: Theme.s3) {
-                Button { } label: { Label("Новая запись", systemImage: "mic") }.buttonStyle(.glassProminent)
-                Button { } label: { Label("Импорт", systemImage: "doc.badge.plus") }.buttonStyle(.glass)
+                Button { store.addSession(source: .live) } label: { Label("Новая запись", systemImage: "mic") }
+                    .buttonStyle(.glassProminent)
+                    .accessibilityIdentifier("btn.newRecording")
+                Button { store.addSession(source: .file) } label: { Label("Импорт", systemImage: "doc.badge.plus") }
+                    .buttonStyle(.glass)
+                    .accessibilityIdentifier("btn.importFile")
                 Spacer()
             }.padding(Theme.s3)
         }
