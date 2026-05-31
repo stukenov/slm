@@ -38,9 +38,11 @@ final class MeetingSession {
     private weak var store: Store?
     private(set) var sessionID: UUID?
 
-    /// Minimal formal-document state that survives relaunch (the rest of the official
-    /// protocol is still a static prototype). Mirrors `SessionData.formalFinalized`.
+    /// Formal-document state that survives relaunch. `formalFinalized` mirrors
+    /// `SessionData.formalFinalized`; `formalMeta` holds the editable bureaucratic
+    /// requisites the official-protocol view binds its TextFields to.
     var formalFinalized = false
+    var formalMeta = FormalMeta()
 
     /// Default, non-persisting session (previews / unit tests).
     init() {}
@@ -56,6 +58,7 @@ final class MeetingSession {
         self.summaryText = data.summaryText
         self.speakerNames = data.speakerNames
         self.formalFinalized = data.formalFinalized
+        self.formalMeta = data.formalMeta
     }
 
     /// Build a `SessionData` snapshot of the current text artifacts. Preserves the bound
@@ -71,7 +74,8 @@ final class MeetingSession {
             proto: proto,
             summaryText: summaryText,
             speakerNames: speakerNames,
-            formalFinalized: formalFinalized)
+            formalFinalized: formalFinalized,
+            formalMeta: formalMeta)
     }
 
     /// Persist the current snapshot through the bound store (no-op when unbound).

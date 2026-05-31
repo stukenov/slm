@@ -44,6 +44,25 @@ struct MeetingDetailView: View {
 
     private var phase: RecorderPhase { session.recorder?.phase ?? .idle }
 
+    /// Export the active segment's document: the formal KZ protocol when the Официальный
+    /// segment is active, else the transcript-only draft.
+    private func exportPDF() {
+        if segment == .official {
+            let meta = session.formalMeta
+            let sections = FormalMapping.sections(from: session.proto)
+            let org = meta.organization.trimmingCharacters(in: .whitespaces)
+            let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
+            let name = "Протокол — \(org.isEmpty ? "без названия" : org) — \(f.string(from: meta.date)).pdf"
+            PDFExport.export(
+                FormalProtocolDocument(meta: meta, sections: sections, lang: meta.lang),
+                suggestedName: name)
+        } else {
+            PDFExport.export(
+                ProtocolPDFDocument(transcript: session.transcriptText, summary: session.summaryText),
+                suggestedName: "Протокол — \(session.title).pdf")
+        }
+    }
+
     private func hhmmss(_ sec: Double) -> String {
         let s = Int(max(0, sec))
         return String(format: "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
@@ -249,7 +268,7 @@ struct MeetingDetailView: View {
                     switch segment {
                     case .proto: ProtocolBody(doc: session.proto, busy: session.protocolBusy)
                     case .summary: summaryBody
-                    case .official: OfficialProtocolView()
+                    case .official: OfficialProtocolView(session: session)
                     }
                 }
                 .transition(.opacity.combined(with: .move(edge: .trailing)))
@@ -291,12 +310,10 @@ struct MeetingDetailView: View {
                 HStack(spacing: Theme.s5) {
                     Button { Task { await session.summarize() } } label: { Label("Саммари", systemImage: "sparkles") }
                         .buttonStyle(.glassProminent).accessibilityIdentifier("btn.summary")
-                    Button {
-                        PDFExport.export(
-                            ProtocolPDFDocument(transcript: session.transcriptText, summary: session.summaryText),
-                            suggestedName: "Протокол — \(session.title).pdf")
-                    } label: { Label(segment == .official ? "Экспорт черновика" : "Экспорт PDF",
-                                     systemImage: "arrow.down.doc") }
+                    Button { exportPDF() } label: {
+                        Label(segment == .official ? "Экспорт официального" : "Экспорт PDF",
+                              systemImage: "arrow.down.doc")
+                    }
                         .buttonStyle(.glass).accessibilityIdentifier("btn.exportPDF")
                 }
             }

@@ -1,6 +1,11 @@
 import SwiftUI
+import QazSpeechKit
 
 // MARK: - Formal document state (in-memory)
+//
+// `FormalDoc` keeps the version log + the live "generated" flag. Финализация now lives on
+// the session (`session.formalFinalized`) so it survives relaunch; this object syncs its
+// status from there on each render.
 
 enum FormalStatus { case draft, finalSigned }
 
@@ -45,12 +50,18 @@ final class FormalDoc {
     }
 }
 
-// KZ legally-significant Официальный протокол — editable rendering (prototype, static).
+// KZ legally-significant Официальный протокол — now rendered from the REAL `ProtocolDoc`
+// via `FormalMapping`, with editable requisites bound to `session.formalMeta`.
 struct OfficialProtocolView: View {
-    @State private var lang = "Рус"
+    @Bindable var session: MeetingSession
+
     @State private var showReq = true
     @State private var doc = FormalDoc()
     @State private var confirmFinalize = false
+
+    /// The deterministic formal sections derived from the live protocol.
+    private var sections: FormalSections { FormalMapping.sections(from: session.proto) }
+    private var lang: FormalLang { session.formalMeta.lang }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s5) {
@@ -62,6 +73,13 @@ struct OfficialProtocolView: View {
             actions
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { syncStatus() }
+        .onChange(of: session.formalFinalized) { _, _ in syncStatus() }
+    }
+
+    /// Keep `FormalDoc.status` in sync with the persisted finalized flag.
+    private func syncStatus() {
+        doc.status = session.formalFinalized ? .finalSigned : .draft
     }
 
     private var statusRow: some View {
@@ -77,11 +95,23 @@ struct OfficialProtocolView: View {
                     .font(.caption2).foregroundStyle(.tertiary)
             }
             Spacer()
-            Picker("", selection: $lang) { Text("Рус").tag("Рус"); Text("Қаз").tag("Қаз"); Text("Оба").tag("Оба") }
+            Picker("", selection: langBinding) {
+                Text("Рус").tag("Рус"); Text("Қаз").tag("Қаз"); Text("Оба").tag("Оба")
+            }
                 .pickerStyle(.segmented).fixedSize().labelsHidden()
                 .accessibilityIdentifier("picker.formalLang")
         }
     }
+
+    /// Picker binding that writes through to the persisted `formalMeta`.
+    private var langBinding: Binding<String> {
+        Binding(
+            get: { session.formalMeta.language },
+            set: { session.formalMeta.language = $0; session.persist() }
+        )
+    }
+
+    // MARK: requisites — editable, persisted
 
     private var requisitesForm: some View {
         VStack(alignment: .leading, spacing: Theme.s2) {
@@ -91,62 +121,151 @@ struct OfficialProtocolView: View {
             }.buttonStyle(.plain)
                 .accessibilityIdentifier("btn.formalToggleRequisites")
             if showReq {
-                grid("Организация", "АО «КазТрансСтрой»")
-                HStack { grid("№", "14"); grid("Дата", "31.05.2026"); grid("Место", "Алматы") }
-                grid("Вид заседания", "Заседание проектного комитета")
-                HStack { grid("Председатель", "Динара Қ."); grid("Секретарь", "Асхат Н.") }
-                HStack { grid("Присутствовали", "4 чел."); grid("Язык", "Русский") }
+                field("Организация", text: bind(\.organization), id: "field.formalOrg")
+                HStack(spacing: Theme.s3) {
+                    field("№", text: bind(\.number), id: "field.formalNumber")
+                    dateField
+                    field("Место", text: bind(\.place), id: "field.formalPlace")
+                }
+                field("Вид заседания", text: bind(\.bodyName), id: "field.formalBody")
+                HStack(spacing: Theme.s3) {
+                    field("Председатель", text: bind(\.chair), id: "field.formalChair")
+                    field("Секретарь", text: bind(\.secretary), id: "field.formalSecretary")
+                }
             }
         }
         .padding(Theme.s4).glassEffect(.regular, in: .rect(cornerRadius: Theme.rCard))
     }
 
-    private var skeleton: some View {
-        VStack(alignment: .leading, spacing: Theme.s4) {
-            VStack(spacing: 2) {
-                Text("ПРОТОКОЛ").font(.headline.weight(.bold))
-                Text("Алматы · «31» мая 2026 г. · № 14").font(.caption).foregroundStyle(.secondary)
-                Text("Заседание проектного комитета").font(.callout)
-            }.frame(maxWidth: .infinity)
+    private var dateField: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text("Дата").font(.caption2).foregroundStyle(.secondary)
+            DatePicker("", selection: dateBinding, displayedComponents: .date)
+                .labelsHidden().datePickerStyle(.field)
+                .accessibilityIdentifier("field.formalDate")
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-            kv("Председатель", "Динара Қ.")
-            kv("Секретарь", "Асхат Н.")
-            (Text("Присутствовали: ").foregroundStyle(.secondary)
-             + Text("4 чел. — Динара Қ. (рук. отдела), Асхат Н., …") + lockPip)
-                .font(.callout).frame(maxWidth: .infinity, alignment: .leading)
+    private var dateBinding: Binding<Date> {
+        Binding(
+            get: { session.formalMeta.date },
+            set: { session.formalMeta.date = $0; session.persist() }
+        )
+    }
 
-            heading("ПОВЕСТКА ДНЯ")
-            agenda("1.", "О переносе релиза.", "Докладчик — Динара Қ., рук. отдела.")
-            agenda("2.", "О смете подрядчика.", "Докладчик — Асхат Н.")
+    /// A persisted TextField bound to a `FormalMeta` field.
+    private func field(_ title: String, text: Binding<String>, id: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.caption2).foregroundStyle(.secondary)
+            TextField(title, text: text)
+                .textFieldStyle(.roundedBorder).font(.caption)
+                .accessibilityIdentifier(id)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-            question1
-            signatures
+    /// A binding into `session.formalMeta` that persists on every edit.
+    private func bind(_ keyPath: WritableKeyPath<FormalMeta, String>) -> Binding<String> {
+        Binding(
+            get: { session.formalMeta[keyPath: keyPath] },
+            set: { session.formalMeta[keyPath: keyPath] = $0; session.persist() }
+        )
+    }
+
+    // MARK: skeleton — renders REAL data via FormalMapping + formalMeta
+
+    @ViewBuilder private var skeleton: some View {
+        if sections.isEmpty {
+            emptyHint
+        } else {
+            VStack(alignment: .leading, spacing: Theme.s4) {
+                VStack(spacing: 2) {
+                    if !session.formalMeta.organization.isEmpty {
+                        Text(session.formalMeta.organization).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text(heading(.protokol, lang)).font(.headline.weight(.bold))
+                    Text(headerLine).font(.caption).foregroundStyle(.secondary)
+                    if !session.formalMeta.bodyName.isEmpty {
+                        Text(session.formalMeta.bodyName).font(.callout)
+                    }
+                }.frame(maxWidth: .infinity)
+
+                if !session.formalMeta.chair.isEmpty {
+                    kv(heading(.chair, lang), session.formalMeta.chair)
+                }
+                if !session.formalMeta.secretary.isEmpty {
+                    kv(heading(.secretary, lang), session.formalMeta.secretary)
+                }
+                if !sections.present.isEmpty {
+                    (Text("\(heading(.present, lang)): ").foregroundStyle(.secondary)
+                     + Text("\(sections.present.count) — \(sections.present.joined(separator: ", "))"))
+                        .font(.callout).frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if !sections.agenda.isEmpty {
+                    headingRow(heading(.agenda, lang))
+                    ForEach(Array(sections.agenda.enumerated()), id: \.offset) { i, item in
+                        agendaRow("\(i + 1).", item)
+                    }
+                }
+
+                if !sections.slushali.isEmpty {
+                    Text(heading(.slushali, lang) + ":").font(.callout.weight(.semibold))
+                    ForEach(Array(sections.slushali.enumerated()), id: \.offset) { _, line in
+                        Text("• " + line).font(.callout)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
+                if !sections.postanovili.isEmpty {
+                    Text(heading(.postanovili, lang) + ":").font(.callout.weight(.semibold))
+                    ForEach(Array(sections.postanovili.enumerated()), id: \.offset) { _, line in
+                        Text(line).font(.callout)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
+                signatures
+            }
+            .accessibilityIdentifier("formal.skeleton")
         }
     }
 
-    private var question1: some View {
+    private var emptyHint: some View {
         VStack(alignment: .leading, spacing: Theme.s2) {
-            Text("── По вопросу 1 ──").font(.caption).foregroundStyle(.tertiary)
-            label("СЛУШАЛИ:", "Динара Қ. — о необходимости переноса релиза на Q3…", codex: true)
-            label("ВЫСТУПИЛИ:", "Асхат Н. — о рисках для бюджета.", codex: false)
-            Text("ПОСТАНОВИЛИ:").font(.callout.weight(.semibold))
-            (Text("   1.1. Перенести релиз на Q3. Ответственный — Динара Қ., срок — 06.06. ") + lockPip)
-                .font(.callout).frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: Theme.s2) {
-                Text("   1.2. Утвердить бюджет после оценки сметы.").font(.callout)
-                Text("↻ codex предлагает…").font(.caption2).foregroundStyle(.tint)
-            }
-            Text("Голосование: «за» — 4, «против» — 0, «воздержались» — 0.")
+            Text(heading(.protokol, lang)).font(.headline.weight(.bold))
+                .frame(maxWidth: .infinity)
+            Text("Сформируйте протокол из записи — официальный документ соберётся из решений и поручений встречи.")
                 .font(.callout).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("formal.emptyHint")
+    }
+
+    /// «Место · date · № N» — drops empty parts.
+    private var headerLine: String {
+        var parts: [String] = []
+        if !session.formalMeta.place.isEmpty { parts.append(session.formalMeta.place) }
+        parts.append(dateString)
+        if !session.formalMeta.number.isEmpty { parts.append("№ \(session.formalMeta.number)") }
+        return parts.joined(separator: " · ")
+    }
+
+    private var dateString: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ru_RU")
+        f.dateFormat = "«d» MMMM yyyy 'г.'"
+        return f.string(from: session.formalMeta.date)
     }
 
     private var signatures: some View {
         VStack(alignment: .leading, spacing: Theme.s4) {
-            sig("Председатель", "Д. Қ.")
-            sig("Секретарь", "А. Н.")
+            sig(heading(.chair, lang), session.formalMeta.chair)
+            sig(heading(.secretary, lang), session.formalMeta.secretary)
         }.padding(.top, Theme.s4)
     }
+
+    // MARK: actions
 
     private var actions: some View {
         VStack(alignment: .leading, spacing: Theme.s2) {
@@ -165,6 +284,14 @@ struct OfficialProtocolView: View {
 
                 finalizeButton
 
+                Button {
+                    PDFExport.export(
+                        FormalProtocolDocument(meta: session.formalMeta, sections: sections, lang: lang),
+                        suggestedName: formalPDFName)
+                } label: { Label("Экспорт PDF", systemImage: "arrow.down.doc") }
+                    .buttonStyle(.glass).controlSize(.small)
+                    .accessibilityIdentifier("btn.formalExportPDF")
+
                 Button { doc.showVersions = true } label: { Text("Версии") }
                     .buttonStyle(.glass).controlSize(.small)
                     .accessibilityIdentifier("btn.formalVersions")
@@ -172,11 +299,17 @@ struct OfficialProtocolView: View {
             if doc.generated {
                 Text("✓ сформировано").font(.caption2).foregroundStyle(.secondary)
             }
-            Text("🔒 — отредактировано вручную (codex не перезапишет) · ✎ codex — сгенерировано, можно править")
+            Text("Документ собирается из решений и поручений встречи. Реквизиты можно править вручную.")
                 .font(.caption2).foregroundStyle(.tertiary)
         }
         .confirmationDialog("Финализировать протокол?", isPresented: $confirmFinalize, titleVisibility: .visible) {
-            Button("Финализировать") { withAnimation(Theme.easeStandard) { doc.finalize() } }
+            Button("Финализировать") {
+                withAnimation(Theme.easeStandard) {
+                    doc.finalize()
+                    session.formalFinalized = true
+                    session.persist()
+                }
+            }
                 .accessibilityIdentifier("btn.formalFinalizeConfirm")
             Button("Отмена", role: .cancel) { }
                 .accessibilityIdentifier("btn.formalFinalizeCancel")
@@ -184,6 +317,14 @@ struct OfficialProtocolView: View {
             Text("После финализации документ помечается как подписанный.")
         }
         .sheet(isPresented: $doc.showVersions) { versionsSheet }
+    }
+
+    /// Suggested filename — «Протокол — <org or 'без названия'> — <yyyy-MM-dd>.pdf».
+    private var formalPDFName: String {
+        let org = session.formalMeta.organization.trimmingCharacters(in: .whitespaces)
+        let name = org.isEmpty ? "без названия" : org
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
+        return "Протокол — \(name) — \(f.string(from: session.formalMeta.date)).pdf"
     }
 
     @ViewBuilder private var finalizeButton: some View {
@@ -195,7 +336,13 @@ struct OfficialProtocolView: View {
             .buttonStyle(.glass).controlSize(.small)
             .accessibilityIdentifier("btn.formalFinalize")
         case .finalSigned:
-            Button { withAnimation(Theme.easeStandard) { doc.unfinalize() } } label: {
+            Button {
+                withAnimation(Theme.easeStandard) {
+                    doc.unfinalize()
+                    session.formalFinalized = false
+                    session.persist()
+                }
+            } label: {
                 Label("Снять финализацию", systemImage: "seal.slash")
             }
             .buttonStyle(.glass).controlSize(.small)
@@ -224,26 +371,18 @@ struct OfficialProtocolView: View {
         .frame(minWidth: 360, minHeight: 280)
     }
 
-    // helpers
-    private var lockPip: Text { Text("🔒").font(.caption2) }
-    private func heading(_ s: String) -> some View {
+    // MARK: helpers
+
+    private func headingRow(_ s: String) -> some View {
         Text(s).font(.callout.weight(.bold)).frame(maxWidth: .infinity)
     }
     private func kv(_ k: String, _ v: String) -> some View {
         (Text("\(k) — ").foregroundStyle(.secondary) + Text(v)).font(.callout)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
-    private func agenda(_ n: String, _ title: String, _ sub: String) -> some View {
-        (Text("\(n) ").foregroundStyle(.tint) + Text(title) + Text("  \(sub)").foregroundStyle(.secondary))
+    private func agendaRow(_ n: String, _ title: String) -> some View {
+        (Text("\(n) ").foregroundStyle(.tint) + Text(title))
             .font(.callout).frame(maxWidth: .infinity, alignment: .leading)
-    }
-    private func label(_ k: String, _ v: String, codex: Bool) -> some View {
-        HStack(alignment: .top, spacing: Theme.s2) {
-            Text(k).font(.callout.weight(.semibold))
-            Text(v).font(.callout)
-            if codex { Text("✎ codex").font(.caption2).foregroundStyle(.tint) }
-            Spacer()
-        }
     }
     private func sig(_ role: String, _ name: String) -> some View {
         HStack(spacing: Theme.s3) {
@@ -252,12 +391,6 @@ struct OfficialProtocolView: View {
             Text(name).font(.callout).foregroundStyle(.secondary)
             Spacer()
         }
-    }
-    private func grid(_ k: String, _ v: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(k).font(.caption2).foregroundStyle(.secondary)
-            Text(v).font(.caption)
-        }.frame(maxWidth: .infinity, alignment: .leading)
     }
     private func pill(_ t: String, _ s: String, _ c: Color) -> some View {
         HStack(spacing: Theme.s1) { Image(systemName: s).font(.caption2); Text(t).font(.caption.weight(.medium)) }

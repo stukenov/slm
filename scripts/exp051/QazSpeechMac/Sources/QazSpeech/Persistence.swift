@@ -23,6 +23,9 @@ struct SessionData: Codable, Identifiable, Hashable {
     var summaryText: String
     var speakerNames: [String: String]
     var formalFinalized: Bool
+    /// Editable bureaucratic requisites for the official protocol. Optional on disk so old
+    /// store.json files (written before formal requisites existed) still decode.
+    var formalMeta: FormalMeta
 
     init(id: UUID = UUID(),
          title: String = "Новая запись",
@@ -32,7 +35,8 @@ struct SessionData: Codable, Identifiable, Hashable {
          proto: ProtocolDoc = .empty,
          summaryText: String = "",
          speakerNames: [String: String] = [:],
-         formalFinalized: Bool = false) {
+         formalFinalized: Bool = false,
+         formalMeta: FormalMeta = FormalMeta()) {
         self.id = id
         self.title = title
         self.createdAt = createdAt
@@ -42,6 +46,28 @@ struct SessionData: Codable, Identifiable, Hashable {
         self.summaryText = summaryText
         self.speakerNames = speakerNames
         self.formalFinalized = formalFinalized
+        self.formalMeta = formalMeta
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, createdAt, projectID, transcriptText, proto, summaryText
+        case speakerNames, formalFinalized, formalMeta
+    }
+
+    /// Tolerant decode: `formalMeta` (and `formalFinalized`) default when absent so files
+    /// written before formal requisites existed still load.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        projectID = try c.decodeIfPresent(UUID.self, forKey: .projectID)
+        transcriptText = try c.decodeIfPresent(String.self, forKey: .transcriptText) ?? ""
+        proto = try c.decodeIfPresent(ProtocolDoc.self, forKey: .proto) ?? .empty
+        summaryText = try c.decodeIfPresent(String.self, forKey: .summaryText) ?? ""
+        speakerNames = try c.decodeIfPresent([String: String].self, forKey: .speakerNames) ?? [:]
+        formalFinalized = try c.decodeIfPresent(Bool.self, forKey: .formalFinalized) ?? false
+        formalMeta = try c.decodeIfPresent(FormalMeta.self, forKey: .formalMeta) ?? FormalMeta()
     }
 }
 
