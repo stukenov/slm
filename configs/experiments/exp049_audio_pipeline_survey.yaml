@@ -1,0 +1,58 @@
+experiment:
+  name: exp049_audio_pipeline_survey
+  description: "World open-weight model survey for audio->ASR->diarization->summary on mixed KK/RU/code-switch speech"
+  date: "2026-05-31"
+  status: complete
+  type: research_survey   # no training, no PoC run
+
+approach:
+  method: adversarial_deep_research
+  key_insight: |
+    Goal: pick the best open-weight stack for transcribing + diarizing +
+    summarizing mixed Kazakh/Russian/KK-RU code-switching audio.
+    Two adversarially-verified deep-research passes (104 + 13 agents).
+    Every Kazakh claim cross-checked vs primary sources; a "multilingual"
+    label was never accepted as Kazakh support without a benchmark.
+
+    HARD TRUTHS:
+    1. No open model works for Kazakh audio off-the-shelf. Canary/Parakeet/
+       Qwen3-ASR/Voxtral/Phi-4/Ultravox = Russian yes, Kazakh ZERO.
+    2. Verified Kazakh ASR exists only via fine-tuning on ISSAI KSC2
+       (~1,200h, the only open corpus with explicit KK-RU code-switching).
+    3. All 7 open omni audio-LLMs = zero Kazakh audio -> cascade mandatory.
+    4. Best open diarizer DiariZen v2 (13.3% DER) is CC-BY-NC; permissive
+       Sortformer is English-trained + 4-speaker capped.
+    5. License trap: every verified-Kazakh summarizer is non-commercial.
+
+recommended_stack:
+  cascade:   # ready to build NOW, no training needed
+    asr: "nvidia/stt_kk_ru_fastconformer_hybrid_large"   # CC-BY-4.0 commercial, KK+RU joint, 4.43% KSC2-read WER, 115M
+    asr_mit_alt: "abilmansplus/whisper-turbo-kaz-rus-v1"  # MIT, Whisper LoRA, KK+RU, FLEURS-kaz 13.6%
+    asr_optimization: "fine-tune whisper-large-v3 on full KSC2 (exp050) — optional, not prerequisite"
+    diarization: "BUT-FIT/diarizen-wavlm-large-s80-md-v2"   # CC-BY-NC; Sortformer if commercial
+    summary: "issai/LLama-3.1-KazLLM-1.0-8B or Sherkala-8B-Chat"   # CC-BY-NC; Qwen3-32B (Apache) if commercial
+  omni:
+    status: not_recommended
+    reason: "no open omni audio-LLM supports Kazakh audio"
+    russian_only_fallback: "Qwen/Qwen3-Omni-30B-A3B-Instruct"   # Apache, 4-bit on 2xA10
+
+anchor_dataset:
+  name: "issai/Kazakh_Speech_Corpus_2"
+  hours: 1200
+  note: "only open corpus with explicit KK-RU code-switching (CS rate in Table 1)"
+
+residual_risks:
+  - "KK-RU code-switching benchmarked nowhere -> dominant pipeline risk"
+  - "KK ASR WER is proof-of-concept (27-39%); needs full-KSC2 fine-tune"
+  - "diarization DER on KK/RU unmeasured (acoustic transfer likely but unverified)"
+  - "best KK components are non-commercial (CC-BY-NC) license"
+
+artifacts:
+  survey: docs/doctrine/model-candidates-audio-v1.md
+  card: docs/experiments/2026-05-31_exp049_audio_pipeline_survey.md
+  spec: docs/superpowers/specs/2026-05-31-exp049-audio-pipeline-survey-design.md
+
+followups:
+  - exp050: "fine-tune Whisper-large-v3 on full KSC2; WER on KK/RU/code-switch split"
+  - exp051: "benchmark DiariZen v2 vs Sortformer DER on Kazakh/Russian audio"
+  - exp052: "evaluate Qwen3-32B (Apache) KK/RU summarization to escape NC-license trap"
