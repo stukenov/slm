@@ -13,7 +13,7 @@ public struct ActionItem: Codable, Identifiable, Sendable, Hashable {
 }
 
 /// The structured operational meeting record produced from a KK-RU transcript.
-public struct ProtocolDoc: Codable, Sendable, Equatable {
+public struct ProtocolDoc: Codable, Sendable, Equatable, Hashable {
     public var meetingType: String?     // auto-detected: "Бизнес-обзор","1:1","Стендап","Собеседование","Подкаст","Лекция","Встреча"
     public var topic: String?           // "О чём"
     public var decisions: [String]

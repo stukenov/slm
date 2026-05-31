@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct ShellView: View {
-    @State private var store = ProjectStore()
-    /// One shared, real meeting session drives the detail pane. Per-session wiring
-    /// (a session per selected list row) arrives with persistence later.
-    @State private var session = MeetingSession()
+    @State private var store = Store()
+    /// The detail pane is driven by ONE MeetingSession at a time — the session whose row
+    /// is selected in the list. Selecting another row rebuilds `current` from its durable
+    /// `SessionData` (`.onChange` below), so the detail always shows THAT session's content.
+    @State private var current = MeetingSession()
 
     var body: some View {
         NavigationSplitView {
@@ -12,10 +13,35 @@ struct ShellView: View {
         } content: {
             sessions.navigationSplitViewColumnWidth(min: 240, ideal: 270)
         } detail: {
-            MeetingDetailView(session: session)
+            MeetingDetailView(session: current)
+                .id(current.sessionID)   // force a clean detail when the session swaps
                 .navigationSplitViewColumnWidth(min: 620, ideal: 820)
         }
         .frame(minWidth: 1100, minHeight: 680)
+        .onAppear { syncCurrent() }
+        .onChange(of: store.selectedSessionID) { _, _ in syncCurrent() }
+    }
+
+    /// Rebuild `current` from the selected session's durable record so the detail shows
+    /// its restored transcript/protocol/summary. No selection ⇒ keep an empty session.
+    private func syncCurrent() {
+        guard let id = store.selectedSessionID, let data = store.session(id) else { return }
+        if current.sessionID != id {
+            current = MeetingSession(data: data, store: store)
+        }
+    }
+
+    // MARK: - new session helpers
+    private func newRecording() {
+        let data = store.addSession(source: .live, into: store.selectedProjectID)
+        current = MeetingSession(data: data, store: store)
+    }
+
+    private func importSession() {
+        let data = store.addSession(source: .file, into: store.selectedProjectID)
+        let session = MeetingSession(data: data, store: store)
+        current = session
+        session.importFile()   // open the file picker straight into the fresh session
     }
 
     // MARK: sidebar — Проекты
@@ -31,7 +57,7 @@ struct ShellView: View {
                     Label {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(p.name).lineLimit(1)
-                            Text("\(p.sessions) сессий").font(.caption).foregroundStyle(.secondary)
+                            Text("\(sessionCount(p.id)) сессий").font(.caption).foregroundStyle(.secondary)
                         }
                     } icon: { Image(systemName: p.icon) }
                     .tag(p.id)
@@ -46,28 +72,39 @@ struct ShellView: View {
         }
     }
 
+    /// Live count of sessions owned by a project.
+    private func sessionCount(_ projectID: UUID) -> Int {
+        store.sessions.filter { $0.projectID == projectID }.count
+    }
+
+    /// Sessions for the selected project; with nothing selected, show everything.
+    private var visibleSessions: [SessionData] {
+        guard let pid = store.selectedProjectID else { return store.sessions }
+        return store.sessions.filter { $0.projectID == pid }
+    }
+
     // MARK: content — Сессии
     private var sessions: some View {
         List(selection: $store.selectedSessionID) {
-            ForEach(store.sessions) { s in
+            ForEach(visibleSessions) { s in
                 HStack(spacing: Theme.s3) {
-                    Image(systemName: s.symbol).foregroundStyle(tintFor(s.tint)).frame(width: 18)
+                    Image(systemName: symbol(for: s)).foregroundStyle(tint(for: s)).frame(width: 18)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(s.title)
-                        Text(s.meta).font(.caption).foregroundStyle(.secondary)
+                        Text(meta(for: s)).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                 }
                 .frame(minHeight: 44).tag(s.id)
             }
         }
-        .navigationTitle("АО «КазТрансСтрой»")
+        .navigationTitle("Сессии")
         .safeAreaInset(edge: .top) {
             HStack(spacing: Theme.s3) {
-                Button { store.addSession(source: .live) } label: { Label("Новая запись", systemImage: "mic") }
+                Button { newRecording() } label: { Label("Новая запись", systemImage: "mic") }
                     .buttonStyle(.glassProminent)
                     .accessibilityIdentifier("btn.newRecording")
-                Button { store.addSession(source: .file) } label: { Label("Импорт", systemImage: "doc.badge.plus") }
+                Button { importSession() } label: { Label("Импорт", systemImage: "doc.badge.plus") }
                     .buttonStyle(.glass)
                     .accessibilityIdentifier("btn.importFile")
                 Spacer()
@@ -75,7 +112,24 @@ struct ShellView: View {
         }
     }
 
-    private func tintFor(_ t: Demo.SessionTint) -> Color {
-        switch t { case .live: .red; case .draft: .orange; case .final: .accentColor; case .neutral: .secondary }
+    // MARK: - row rendering
+    private func symbol(for s: SessionData) -> String {
+        if !s.summaryText.isEmpty { return "text.alignleft" }
+        if !s.proto.isEmpty { return "doc.badge.ellipsis" }
+        if !s.transcriptText.isEmpty { return "text.alignleft" }
+        return "record.circle"
+    }
+
+    private func tint(for s: SessionData) -> Color {
+        s.formalFinalized ? .accentColor : (s.transcriptText.isEmpty ? .red : .secondary)
+    }
+
+    private func meta(for s: SessionData) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ru_RU")
+        f.dateFormat = "d MMM · HH:mm"
+        let when = f.string(from: s.createdAt)
+        let state = s.transcriptText.isEmpty ? "новая" : (s.summaryText.isEmpty ? "расшифровано" : "саммари")
+        return "\(when) · \(state)"
     }
 }

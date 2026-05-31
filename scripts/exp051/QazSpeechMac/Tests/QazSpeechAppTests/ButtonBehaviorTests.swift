@@ -11,60 +11,65 @@ import XCTest
 // the button. The record-bar buttons (pause/resume/stop/finalize) are covered by
 // `SessionRecorderTests` in the Kit test target and are NOT duplicated here.
 
-// MARK: ProjectStore — sidebar / sessions-list buttons
+// MARK: Store — sidebar / sessions-list buttons
+//
+// The buttons in ShellView now drive the persistent `Store` (Persistence.swift) rather
+// than the retired in-memory ProjectStore. Each test uses a Store pointed at a fresh
+// temp directory so nothing touches the real Application Support file. Driving the
+// store method == pressing the button.
 
 @MainActor
 final class ProjectStoreButtonTests: XCTestCase {
 
+    private func tempStore() -> Store {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("QazSpeechBtnTests-\(UUID().uuidString)", isDirectory: true)
+        return Store(directory: dir)
+    }
+
     /// "Новый проект" button (ShellView, btn.newProject) → addProject().
     func testNewProjectButtonAddsAndSelects() {
-        let store = ProjectStore()
+        let store = tempStore()
         let before = store.projects.count
-        store.addProject()
+        let new = store.addProject()
         XCTAssertEqual(store.projects.count, before + 1, "a project should be appended")
-        let new = store.projects.last
-        XCTAssertNotNil(new)
-        XCTAssertEqual(store.selectedProjectID, new?.id, "the new project becomes selected")
-        XCTAssertEqual(new?.name, "Новый проект 1")
+        XCTAssertEqual(store.selectedProjectID, new.id, "the new project becomes selected")
+        XCTAssertEqual(new.name, "Новый проект 1")
     }
 
-    /// "Новая запись" button (ShellView, btn.newRecording) → addSession(.live).
+    /// "Новая запись" button (ShellView, btn.newRecording) → addSession(.live, into:).
     func testNewRecordingButtonAddsLiveSession() {
-        let store = ProjectStore()
+        let store = tempStore()
         let before = store.sessions.count
-        store.addSession(source: .live)
+        let new = store.addSession(source: .live, into: store.selectedProjectID)
         XCTAssertEqual(store.sessions.count, before + 1, "a live session should be added")
         // newest-first insertion
-        let new = store.sessions.first
-        XCTAssertNotNil(new)
-        XCTAssertEqual(new?.tint, .live, "live session is tinted .live")
-        XCTAssertEqual(store.selectedSessionID, new?.id, "the new session becomes selected")
-        XCTAssertEqual(new?.title, "Новая запись 1")
+        XCTAssertEqual(store.sessions.first?.id, new.id)
+        XCTAssertEqual(store.selectedSessionID, new.id, "the new session becomes selected")
+        XCTAssertEqual(new.title, "Новая запись 1")
+        XCTAssertTrue(new.transcriptText.isEmpty, "a fresh live session is empty")
     }
 
-    /// "Импорт" button (ShellView, btn.importFile) → addSession(.file).
+    /// "Импорт" button (ShellView, btn.importFile) → addSession(.file, into:).
     func testImportButtonAddsFileSession() {
-        let store = ProjectStore()
+        let store = tempStore()
         let before = store.sessions.count
-        store.addSession(source: .file)
+        let new = store.addSession(source: .file, into: store.selectedProjectID)
         XCTAssertEqual(store.sessions.count, before + 1, "a file session should be added")
-        let new = store.sessions.first
-        XCTAssertNotNil(new)
-        XCTAssertEqual(new?.tint, .neutral, "imported session is tinted .neutral")
-        XCTAssertEqual(store.selectedSessionID, new?.id, "the new session becomes selected")
-        XCTAssertEqual(new?.title, "Импорт 1")
+        XCTAssertEqual(store.sessions.first?.id, new.id)
+        XCTAssertEqual(store.selectedSessionID, new.id, "the new session becomes selected")
+        XCTAssertEqual(new.title, "Импорт 1")
     }
 
-    /// Adding a session bumps the owning project's session count.
-    func testAddSessionBumpsProjectCount() {
-        let store = ProjectStore()
-        guard let pid = store.selectedProjectID,
-              let before = store.projects.first(where: { $0.id == pid })?.sessions else {
-            return XCTFail("expected a seeded, selected project")
-        }
-        store.addSession(source: .live)
-        let after = store.projects.first(where: { $0.id == pid })?.sessions
-        XCTAssertEqual(after, before + 1, "the selected project's session count grows")
+    /// A new session is owned by the project it was created into.
+    func testAddSessionAttachesToProject() {
+        let store = tempStore()
+        guard let pid = store.selectedProjectID else { return XCTFail("expected a seeded project") }
+        let before = store.sessions.filter { $0.projectID == pid }.count
+        let new = store.addSession(source: .live, into: pid)
+        XCTAssertEqual(new.projectID, pid, "the session records its owning project")
+        let after = store.sessions.filter { $0.projectID == pid }.count
+        XCTAssertEqual(after, before + 1, "the selected project gains a session")
     }
 }
 

@@ -31,6 +31,55 @@ final class MeetingSession {
     var status = ""
     var title = "Новая сессия"
 
+    // MARK: - Persistence binding
+
+    /// Owning store + the row this session persists into. Both `nil` for a free-standing
+    /// session (the default `init()`, used by previews/tests that don't persist).
+    private weak var store: Store?
+    private(set) var sessionID: UUID?
+
+    /// Minimal formal-document state that survives relaunch (the rest of the official
+    /// protocol is still a static prototype). Mirrors `SessionData.formalFinalized`.
+    var formalFinalized = false
+
+    /// Default, non-persisting session (previews / unit tests).
+    init() {}
+
+    /// Restore a session from its durable record and bind it to `store` so future changes
+    /// persist. Audio/recorder state is never restored — only text artifacts.
+    init(data: SessionData, store: Store) {
+        self.store = store
+        self.sessionID = data.id
+        self.title = data.title
+        self.transcriptText = data.transcriptText
+        self.proto = data.proto
+        self.summaryText = data.summaryText
+        self.speakerNames = data.speakerNames
+        self.formalFinalized = data.formalFinalized
+    }
+
+    /// Build a `SessionData` snapshot of the current text artifacts. Preserves the bound
+    /// session's id/createdAt/projectID; falls back to a fresh record when unbound.
+    func snapshot() -> SessionData {
+        let existing = sessionID.flatMap { store?.session($0) }
+        return SessionData(
+            id: sessionID ?? existing?.id ?? UUID(),
+            title: title,
+            createdAt: existing?.createdAt ?? Date(),
+            projectID: existing?.projectID,
+            transcriptText: transcriptText,
+            proto: proto,
+            summaryText: summaryText,
+            speakerNames: speakerNames,
+            formalFinalized: formalFinalized)
+    }
+
+    /// Persist the current snapshot through the bound store (no-op when unbound).
+    func persist() {
+        guard store != nil else { return }
+        store?.update(snapshot())
+    }
+
     /// Auto-detected meeting type from the protocol (nil until extraction runs).
     var meetingType: String? { proto.meetingType }
 
@@ -79,6 +128,7 @@ final class MeetingSession {
     func rename(_ tag: String, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { speakerNames[tag] = nil } else { speakerNames[tag] = trimmed }
+        persist()
     }
 
     /// The voice of the current interim (in-progress) turn while recording, else nil.
@@ -165,6 +215,7 @@ final class MeetingSession {
         await rec.finalize()
         transcriptText = rec.transcript.plainText()
         status = "Запись завершена"
+        persist()
         await generateProtocol()
     }
 
@@ -193,6 +244,7 @@ final class MeetingSession {
                 }
                 self.transcriptText = TranscriptWriter.plainText(lines)
                 self.status = "Готово: \(lines.count) реплик."
+                self.persist()
                 await self.generateProtocol()
             } catch {
                 self.status = "Ошибка: \(error.localizedDescription)"
@@ -214,6 +266,7 @@ final class MeetingSession {
         do {
             proto = try await ProtocolEngine().extract(transcript: txt, previous: previous, workDir: work)
             status = "Протокол обновлён."
+            persist()
         } catch {
             status = "codex ошибка: \(error.localizedDescription)"   // keep last proto
         }
@@ -234,6 +287,7 @@ final class MeetingSession {
         do {
             summaryText = try await CodexSummarizer().summarize(transcript: txt, workDir: work)
             status = "Саммари готово."
+            persist()
         } catch {
             status = "codex ошибка: \(error.localizedDescription)"
         }
