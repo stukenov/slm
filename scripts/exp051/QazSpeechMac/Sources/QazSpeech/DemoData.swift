@@ -7,10 +7,9 @@ enum Segment: String, CaseIterable { case proto = "Протокол", summary = 
 
 // MARK: - Navigation chrome seed data
 //
-// `Demo` now holds ONLY the sidebar/sessions-list seed data (projects, sessions) and
-// the DEBUG-only speaker-rail sample. It no longer feeds the transcript / Протокол /
-// Саммари panes — those render real `MeetingSession` content. Persistence will replace
-// this seed entirely.
+// `Demo` now holds ONLY the sidebar/sessions-list seed data (projects, sessions). It no
+// longer feeds the transcript / Протокол / Саммари panes or the speaker rail — those render
+// real `MeetingSession` content. Persistence will replace this seed entirely.
 enum Demo {
     // Sidebar
     struct Project: Identifiable, Hashable { let id = UUID(); let name: String; let icon: String; let sessions: Int }
@@ -30,13 +29,4 @@ enum Demo {
         Session(title: "Бюджет Q3", meta: "28 мая · 41 мин · 2 уч.", status: "черновик", symbol: "doc.badge.ellipsis", tint: .draft),
         Session(title: "Синк по релизу", meta: "27 мая · 18 мин · 3 уч.", status: "расшифровано", symbol: "text.alignleft", tint: .neutral),
     ]
-
-    // Speaker rail (DEBUG-only overlay sample — see SpeakerRail / MeetingDetailView #if DEBUG)
-    struct Voice: Identifiable { let id = UUID(); let tag, name, role: String; let speaking: Bool; let named: Bool }
-    static let voices = [
-        Voice(tag: "Голос A", name: "Динара Қ.", role: "рук. отдела", speaking: false, named: true),
-        Voice(tag: "Голос B", name: "⟨ не назван ⟩", role: "", speaking: false, named: false),
-        Voice(tag: "Голос C", name: "Сейчас говорит", role: "", speaking: true, named: false),
-    ]
-    static let roster = [("Асхат Н.", "рук. проекта"), ("Гульнара С.", "юрист")]
 }

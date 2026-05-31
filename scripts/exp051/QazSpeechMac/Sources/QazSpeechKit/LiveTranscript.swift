@@ -14,7 +14,11 @@ public struct SettledLine: Identifiable, Sendable {
 public struct LiveTranscript: Sendable {
     public private(set) var settled: [SettledLine] = []
     public private(set) var interim: String = ""
-    private var interimStart = 0.0, interimEnd = 0.0, interimVoice = ""
+    private var interimStart = 0.0, interimEnd = 0.0
+
+    /// The voice tag of the current in-progress `interim` chunk (empty until the first
+    /// interim is set). Read-only; lets the UI highlight who is speaking right now.
+    public private(set) var interimVoice = ""
 
     public init() {}
 

@@ -96,9 +96,14 @@ struct ProtocolBody: View {
     }
 }
 
-// Live speaker → name rail (slides over the transcript)
+// Live speaker → name rail (slides over the transcript). Operates on the REAL session:
+// lists the distinct voice tags from the transcript and lets the user assign a display
+// name to each. Names are a display overlay (`session.speakerNames`) — the underlying
+// transcript tags are never mutated.
 struct SpeakerRail: View {
+    @Bindable var session: MeetingSession
     @Binding var show: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s4) {
             HStack {
@@ -107,18 +112,13 @@ struct SpeakerRail: View {
                 Button { show = false } label: { Image(systemName: "xmark") }.buttonStyle(.glass).controlSize(.small)
                     .accessibilityIdentifier("btn.speakerRailClose")
             }
-            ForEach(Demo.voices) { voiceRow($0) }
-            Divider()
-            Text("Из проекта:").font(.caption).foregroundStyle(.secondary)
-            ForEach(Demo.roster, id: \.0) { r in
-                HStack(spacing: Theme.s2) {
-                    Image(systemName: "plus.circle").foregroundStyle(.tint)
-                    Text("\(r.0) ").font(.callout) + Text("(\(r.1))").font(.caption).foregroundStyle(.secondary)
-                    Spacer()
-                }
+            if session.voices.isEmpty {
+                emptyState
+            } else {
+                ForEach(session.voices, id: \.self) { voiceRow($0) }
             }
             Spacer()
-            Text("Предварительно · уточнится после остановки записи")
+            Text("Имена применяются к расшифровке и протоколу.")
                 .font(.caption2).foregroundStyle(.tertiary)
         }
         .padding(Theme.s5)
@@ -128,24 +128,48 @@ struct SpeakerRail: View {
         .padding(Theme.s2)
     }
 
-    private func voiceRow(_ v: Demo.Voice) -> some View {
+    private var emptyState: some View {
+        VStack(spacing: Theme.s3) {
+            Image(systemName: "person.2").font(.title2).foregroundStyle(.tertiary)
+            Text("Говорящие появятся во время записи")
+                .font(.callout).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.vertical, Theme.s6)
+        .accessibilityIdentifier("speakerRail.empty")
+    }
+
+    private func voiceRow(_ tag: String) -> some View {
         VStack(alignment: .leading, spacing: Theme.s1) {
             HStack(spacing: Theme.s2) {
-                SpeakingDot(speaking: v.speaking)
-                Text(v.tag).font(.callout.weight(.medium))
+                SpeakingDot(speaking: session.activeVoice == tag)
+                Text(tag).font(.callout.weight(.medium))
                 Spacer()
-                Text(v.named ? v.name : (v.speaking ? "Сейчас говорит" : v.name))
-                    .font(.callout).foregroundStyle(v.named ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                if session.activeVoice == tag {
+                    Text("Сейчас говорит").font(.caption).foregroundStyle(.tint)
+                }
+                Text(session.displayName(for: tag))
+                    .font(.callout)
+                    .foregroundStyle(session.speakerNames[tag] != nil ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             }
-            if v.named {
-                Text(v.role).font(.caption).foregroundStyle(.secondary).padding(.leading, 18)
-            } else {
-                HStack {
-                    Text("[ Назначить… ]").font(.caption).foregroundStyle(.tint)
-                    Spacer()
-                }.padding(.leading, 18)
-            }
+            TextField("Имя", text: nameBinding(for: tag))
+                .textFieldStyle(.roundedBorder)
+                .font(.callout)
+                .padding(.leading, 18)
+                .onSubmit { session.rename(tag, to: session.speakerNames[tag] ?? "") }
+                .accessibilityIdentifier("speakerField.\(tag)")
         }
+        .accessibilityIdentifier("speakerRow.\(tag)")
+    }
+
+    /// Two-way binding for a tag's name: reads the current custom name (empty when none),
+    /// and every edit routes through `session.rename` so trimming/clearing stays centralized.
+    private func nameBinding(for tag: String) -> Binding<String> {
+        Binding(
+            get: { session.speakerNames[tag] ?? "" },
+            set: { session.rename(tag, to: $0) }
+        )
     }
 }
 

@@ -22,11 +22,12 @@ struct MeetingDetailView: View {
                 HStack(spacing: Theme.s7) {
                     transcriptPane
                         .overlay(alignment: .trailing) {
-                            #if DEBUG
-                            // Speaker rail still renders demo voices; DEBUG-only until the
-                            // recorder exposes per-turn names. Never shown in release.
-                            if showRail { SpeakerRail(show: $showRail).transition(.move(edge: .trailing).combined(with: .opacity)) }
-                            #endif
+                            // Real speaker rail: lists the session's voices and lets the
+                            // user name them. Shows an empty state until voices appear.
+                            if showRail {
+                                SpeakerRail(session: session, show: $showRail)
+                                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                            }
                         }
                     rightPane
                 }
@@ -108,11 +109,9 @@ struct MeetingDetailView: View {
                     Task { await session.stop() }
                 } label: { Label("Стоп", systemImage: "stop.fill") }
                     .buttonStyle(.glass).tint(.red).accessibilityIdentifier("btn.stop")
-                #if DEBUG
                 Button { withAnimation { showRail.toggle() } } label: {
                     Image(systemName: showRail ? "person.2.fill" : "person.2")
                 }.buttonStyle(.glass).accessibilityIdentifier("btn.toggleSpeakers")
-                #endif
             }
             .padding(Theme.s5)
         }
@@ -194,7 +193,7 @@ struct MeetingDetailView: View {
         ForEach(t.settled) { line in
             if line.voiceChanged { dividerRow }
             (Text("[\(short(line.startSec))] ").foregroundStyle(.tertiary)
-             + Text("\(line.voice): ").foregroundStyle(.tint)
+             + Text("\(session.displayName(for: line.voice)): ").foregroundStyle(.tint)
              + Text(line.text).foregroundStyle(.primary))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .id(line.id)
@@ -205,14 +204,31 @@ struct MeetingDetailView: View {
         }
     }
 
-    /// Render the finalized/imported transcript text, one line per `\n`.
+    /// Render the finalized/imported transcript text, one line per `\n`, substituting the
+    /// display name for the raw voice tag (`[ts] TAG: text` → `[ts] Name: text`).
     @ViewBuilder private func finalTranscriptBody(_ text: String) -> some View {
         let lines = text.split(whereSeparator: \.isNewline).map(String.init)
         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-            Text(line)
+            Text(withDisplayName(line))
                 .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// Replace the voice tag in a `[ts] TAG: text` line with its display name, leaving the
+    /// timestamp + text untouched. Lines without the expected shape pass through verbatim.
+    private func withDisplayName(_ line: String) -> String {
+        guard let close = line.firstIndex(of: "]") else { return line }
+        let afterClose = line.index(after: close)
+        let rest = line[afterClose...]
+        guard let colon = rest.firstIndex(of: ":") else { return line }
+        let rawTag = rest[rest.startIndex..<colon].trimmingCharacters(in: .whitespaces)
+        guard !rawTag.isEmpty else { return line }
+        let name = session.displayName(for: rawTag)
+        guard name != rawTag else { return line }
+        let prefix = line[line.startIndex...close]        // "[ts]"
+        let tail = rest[colon...]                          // ": text"
+        return "\(prefix) \(name)\(tail)"
     }
 
     private var dividerRow: some View {

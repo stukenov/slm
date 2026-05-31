@@ -41,6 +41,64 @@ final class MeetingSession {
         return recorder.transcript
     }
 
+    // MARK: - Speakers (display overlay)
+
+    /// Maps a voice tag (provisional "A" / final "SPEAKER_00") → human name.
+    /// A *display overlay only*: the underlying transcript tags are never mutated, so the
+    /// codex protocol still sees raw tags. `@Observable` re-renders when this changes.
+    var speakerNames: [String: String] = [:]
+
+    /// Distinct voice tags currently in the transcript, in first-appearance order.
+    /// Live: the recorder's settled lines (+ the active interim voice, if any). Finalized:
+    /// parsed from `transcriptText` lines (`[ts] TAG: text`).
+    var voices: [String] {
+        var seen = Set<String>()
+        var order: [String] = []
+        func add(_ tag: String) {
+            let t = tag.trimmingCharacters(in: .whitespaces)
+            guard !t.isEmpty, !seen.contains(t) else { return }
+            seen.insert(t); order.append(t)
+        }
+        if let recorder {
+            for line in recorder.transcript.settled { add(line.voice) }
+            if !recorder.transcript.interim.isEmpty { add(recorder.transcript.interimVoice) }
+        } else {
+            for line in transcriptText.split(whereSeparator: \.isNewline) {
+                if let tag = Self.voiceTag(in: String(line)) { add(tag) }
+            }
+        }
+        return order
+    }
+
+    /// The human name for a tag, or the raw tag when none is assigned.
+    func displayName(for tag: String) -> String { speakerNames[tag] ?? tag }
+
+    /// Assign (or clear) a human name for a voice tag. A trimmed-empty name removes the
+    /// mapping → `displayName` falls back to the tag. Display overlay only — the underlying
+    /// transcript tags are not touched.
+    func rename(_ tag: String, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { speakerNames[tag] = nil } else { speakerNames[tag] = trimmed }
+    }
+
+    /// The voice of the current interim (in-progress) turn while recording, else nil.
+    /// Drives the "Сейчас говорит" pulse in the speaker rail.
+    var activeVoice: String? {
+        guard let recorder, recorder.phase == .recording, !recorder.transcript.interim.isEmpty else { return nil }
+        let v = recorder.transcript.interimVoice.trimmingCharacters(in: .whitespaces)
+        return v.isEmpty ? nil : v
+    }
+
+    /// Parse the voice tag out of a transcript line `[hh:mm:ss,ms] TAG: text` — the token
+    /// after the closing `]` and before the first `:`.
+    private static func voiceTag(in line: String) -> String? {
+        guard let close = line.firstIndex(of: "]") else { return nil }
+        let after = line[line.index(after: close)...]
+        guard let colon = after.firstIndex(of: ":") else { return nil }
+        let tag = after[after.startIndex..<colon].trimmingCharacters(in: .whitespaces)
+        return tag.isEmpty ? nil : tag
+    }
+
     // MARK: - Model dir
 
     /// Application Support/QazSpeech/models — where the CoreML model + vocab live.
