@@ -56,8 +56,22 @@ struct OfficialProtocolView: View {
     @Bindable var session: MeetingSession
 
     @State private var showReq = true
-    @State private var doc = FormalDoc()
+    @State private var doc: FormalDoc
     @State private var confirmFinalize = false
+
+    /// Default init — owns a fresh `FormalDoc` (`@State`).
+    init(session: MeetingSession) {
+        self.session = session
+        _doc = State(initialValue: FormalDoc())
+    }
+
+    /// Test seam: inject a `FormalDoc` the caller holds a reference to, so view-level tests
+    /// can tap the formal action buttons and observe the resulting state. `FormalDoc` is a
+    /// reference type, so the injected instance IS the one the buttons mutate.
+    init(session: MeetingSession, injectedDoc: FormalDoc) {
+        self.session = session
+        _doc = State(initialValue: injectedDoc)
+    }
 
     /// The deterministic formal sections derived from the live protocol.
     private var sections: FormalSections { FormalMapping.sections(from: session.proto) }

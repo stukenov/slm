@@ -9,7 +9,7 @@ enum PDFExport {
 
     /// Render `view` to a single-page A4 PDF, then prompt for a save location.
     static func export(_ view: some View, suggestedName: String) {
-        guard let data = renderPDF(view) else { return }
+        guard let data = renderData(view) else { return }
 
         let panel = NSSavePanel()
         panel.nameFieldStringValue = suggestedName
@@ -19,8 +19,10 @@ enum PDFExport {
         try? data.write(to: url)
     }
 
-    /// Render the SwiftUI `view` into PDF `Data` backed by a `CGContext`.
-    private static func renderPDF(_ view: some View) -> Data? {
+    /// Render the SwiftUI `view` into single-page A4 PDF `Data` backed by a `CGContext`.
+    /// This is the exact `ImageRenderer → CGContext` path `export(...)` uses, exposed
+    /// so tests (and any non-panel caller) can obtain the PDF bytes without a save panel.
+    static func renderData(_ view: some View) -> Data? {
         let renderer = ImageRenderer(content:
             view.frame(width: pageSize.width, height: pageSize.height)
         )
