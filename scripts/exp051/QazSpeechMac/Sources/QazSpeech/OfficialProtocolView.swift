@@ -79,6 +79,7 @@ struct OfficialProtocolView: View {
             Spacer()
             Picker("", selection: $lang) { Text("Рус").tag("Рус"); Text("Қаз").tag("Қаз"); Text("Оба").tag("Оба") }
                 .pickerStyle(.segmented).fixedSize().labelsHidden()
+                .accessibilityIdentifier("picker.formalLang")
         }
     }
 
@@ -88,6 +89,7 @@ struct OfficialProtocolView: View {
                 Label("Реквизиты", systemImage: showReq ? "chevron.down" : "chevron.right")
                     .font(.subheadline.weight(.semibold))
             }.buttonStyle(.plain)
+                .accessibilityIdentifier("btn.formalToggleRequisites")
             if showReq {
                 grid("Организация", "АО «КазТрансСтрой»")
                 HStack { grid("№", "14"); grid("Дата", "31.05.2026"); grid("Место", "Алматы") }
@@ -175,7 +177,9 @@ struct OfficialProtocolView: View {
         }
         .confirmationDialog("Финализировать протокол?", isPresented: $confirmFinalize, titleVisibility: .visible) {
             Button("Финализировать") { withAnimation(Theme.easeStandard) { doc.finalize() } }
+                .accessibilityIdentifier("btn.formalFinalizeConfirm")
             Button("Отмена", role: .cancel) { }
+                .accessibilityIdentifier("btn.formalFinalizeCancel")
         } message: {
             Text("После финализации документ помечается как подписанный.")
         }
@@ -205,6 +209,7 @@ struct OfficialProtocolView: View {
                 Text("Версии").font(.headline)
                 Spacer()
                 Button("Готово") { doc.showVersions = false }.buttonStyle(.glass).controlSize(.small)
+                    .accessibilityIdentifier("btn.formalVersionsDone")
             }
             if doc.versions.isEmpty {
                 Text("пока нет версий").foregroundStyle(.secondary)

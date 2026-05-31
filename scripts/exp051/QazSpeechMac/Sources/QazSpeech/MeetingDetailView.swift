@@ -89,6 +89,7 @@ struct MeetingDetailView: View {
             if scene.live == .fileIdle {
                 Picker("", selection: .constant(1)) { Text("Файл").tag(0); Text("Запись").tag(1) }
                     .pickerStyle(.segmented).fixedSize().labelsHidden()
+                    .accessibilityIdentifier("picker.inputMode")
             }
         }
     }
@@ -157,6 +158,7 @@ struct MeetingDetailView: View {
                 startLive()
             } label: { Label("Новая запись", systemImage: "record.circle") }
                 .buttonStyle(.glass)
+                .accessibilityIdentifier("btn.newRecordingAfterFinish")
             typeBadge
         }
         .padding(Theme.s5).frame(maxWidth: .infinity, minHeight: 56)
@@ -274,6 +276,7 @@ struct MeetingDetailView: View {
             Picker("", selection: $scene.segment) {
                 ForEach(Segment.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }.pickerStyle(.segmented).labelsHidden()
+                .accessibilityIdentifier("picker.rightPaneSegment")
             ScrollView {
                 Group {
                     switch scene.segment {

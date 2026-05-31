@@ -74,6 +74,7 @@ struct SpeakerRail: View {
                 Text("Говорящие").font(.headline)
                 Spacer()
                 Button { show = false } label: { Image(systemName: "xmark") }.buttonStyle(.glass).controlSize(.small)
+                    .accessibilityIdentifier("btn.speakerRailClose")
             }
             ForEach(Demo.voices) { voiceRow($0) }
             Divider()

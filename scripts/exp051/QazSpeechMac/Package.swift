@@ -22,5 +22,11 @@ let package = Package(
             path: "Tests/QazSpeechKitTests",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .testTarget(
+            name: "QazSpeechAppTests",
+            dependencies: ["QazSpeech", "QazSpeechKit"],
+            path: "Tests/QazSpeechAppTests",
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
     ]
 )

@@ -151,10 +151,13 @@ struct ContentView: View {
             HStack(spacing: 12) {
                 Button { m.pickFile() } label: { Label("Аудио", systemImage: "folder") }
                     .disabled(m.running)
+                    .accessibilityIdentifier("btn.contentPickFile")
                 Button { m.transcribe() } label: { Label("Транскрибировать", systemImage: "text.viewfinder") }
                     .disabled(m.audioURL == nil || m.running)
+                    .accessibilityIdentifier("btn.contentTranscribe")
                 Button { m.summarize() } label: { Label("Саммари", systemImage: "sparkles") }
                     .disabled(m.transcript.isEmpty || m.running)
+                    .accessibilityIdentifier("btn.contentSummary")
                 if m.running { ProgressView().controlSize(.small).padding(.leading, 4) }
             }
             .buttonStyle(.glass)

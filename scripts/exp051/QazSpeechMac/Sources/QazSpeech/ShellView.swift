@@ -85,12 +85,15 @@ struct ShellView: View {
             Menu(scene.title) {
                 ForEach(Demo.scenes) { s in
                     Button(s.title) { withAnimation(Theme.easeSlow) { scene = s.withMotion(scene.reduceMotion) } }
+                        .accessibilityIdentifier("btn.galleryScene.\(s.id)")
                 }
             }.fixedSize()
+                .accessibilityIdentifier("menu.galleryScene")
             Divider().frame(height: 16)
             Toggle("Reduce Motion", isOn: Binding(
                 get: { scene.reduceMotion },
                 set: { scene.reduceMotion = $0 })).toggleStyle(.switch).controlSize(.mini)
+                .accessibilityIdentifier("toggle.reduceMotion")
         }
         .font(.caption)
         .padding(.horizontal, Theme.s4).padding(.vertical, Theme.s2)
