@@ -42,6 +42,9 @@ public struct LiveTranscript: Sendable {
     /// Replace all settled-line voices (used at Stop when final SPEAKER_XX arrive).
     public mutating func relabelVoices(_ map: [String: String]) {
         for i in settled.indices { if let f = map[settled[i].voice] { settled[i].voice = f } }
+        // Second pass is separate on purpose: a divider depends on the *already-relabeled*
+        // previous line, so every voice substitution must finish before recomputing dividers.
+        // Fusing the loops would compare against a stale (pre-relabel) previous voice.
         for i in settled.indices {
             settled[i].voiceChanged = i > 0 && settled[i].voice != settled[i-1].voice
         }

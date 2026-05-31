@@ -26,6 +26,19 @@ final class LiveTranscriptTests: XCTestCase {
         XCTAssertFalse(t.settled[0].voiceChanged)
     }
 
+    func testRelabelVoicesCollapsesDividerForSameFinal() {
+        var t = LiveTranscript()
+        t.setInterim("a", startSec: 0, endSec: 1, voice: "A"); t.sealInterim()
+        t.setInterim("b", startSec: 1, endSec: 2, voice: "B"); t.sealInterim()
+        t.setInterim("c", startSec: 2, endSec: 3, voice: "C"); t.sealInterim()
+        // A and B are the same person → SPEAKER_01; C → SPEAKER_02
+        t.relabelVoices(["A": "SPEAKER_01", "B": "SPEAKER_01", "C": "SPEAKER_02"])
+        XCTAssertEqual(t.settled.map(\.voice), ["SPEAKER_01", "SPEAKER_01", "SPEAKER_02"])
+        XCTAssertFalse(t.settled[0].voiceChanged)   // first line never "changed"
+        XCTAssertFalse(t.settled[1].voiceChanged)   // same final as prev → divider collapsed
+        XCTAssertTrue(t.settled[2].voiceChanged)    // distinct final → divider kept
+    }
+
     func testPlainTextRender() {
         var t = LiveTranscript()
         t.setInterim("сәлем", startSec: 0, endSec: 1, voice: "A"); t.sealInterim()
