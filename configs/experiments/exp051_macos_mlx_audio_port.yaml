@@ -32,7 +32,9 @@ pipeline:
             decoder: RNNTDecoder, tdt_durations: [0, 1, 2, 3, 4], aux_ctc: true }
     runtimes:
       mlx:      { accel: metal, status: runs_e2e, parity: pending_mel_frontend }
-      coreml:   { accel: ane, status: recommended_production }
+      coreml:   { accel: ane, status: validated, branch: ctc,
+                  cer_vs_nemo: { mel: 0.0073, e2e_raw: 0.0077 }, rtf_m1: 0.004,
+                  variants: [mel_input, e2e_raw_audio], note: ships_in_swift_app }
     license: CC-BY-4.0
   diarization:
     model: pyannote/speaker-diarization-3.1

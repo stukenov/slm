@@ -2,7 +2,7 @@
 
 **Date:** 2026-05-31
 **Type:** Engineering port + native app (no training)
-**Status:** ✅ Native Swift app builds & runs · ✅ NeMo→MLX conversion runs on Metal · ⚠️ MLX output parity pending (mel frontend)
+**Status:** ✅ Native Swift app builds & runs real ASR · ✅ **NeMo→CoreML export validated on the exp050 podcast (0.77% CER vs NeMo, ~125× realtime)** · ✅ NeMo→MLX runs on Metal (parity pending)
 **Builds on:** [exp050 PoC](2026-05-31_exp050_audio_pipeline_poc.md) · [exp049 survey](2026-05-31_exp049_audio_pipeline_survey.md)
 **Scripts:** `scripts/exp051/` · **App:** `scripts/exp051/QazSpeechMac/`
 
@@ -53,9 +53,41 @@ parakeet-mlx's mel frontend ≠ NeMo's `AudioToMelSpectrogramPreprocessor` (80 m
 NeMo-computed mel features into the MLX encoder — is the remaining step before MLX ASR
 is usable.
 
-**Recommendation:** for the shipping app, use **CoreML** as the ASR runtime — NeMo's own
-ONNX/CoreML export embeds the exact frontend, so it sidesteps the parity problem and runs
-on the **Neural Engine**. MLX stays the lighter alternative once the frontend is matched.
+**Recommendation (now realized — see next section):** use **CoreML** as the ASR runtime.
+NeMo's export embeds the exact frontend, sidesteps the MLX parity problem, and runs on the
+Neural Engine. MLX stays the lighter alternative once its frontend is matched.
+
+## NeMo → CoreML export (DONE — validated on the exp050 podcast)
+
+`export_coreml.py` (in a separate `.venv_export`, NeMo 2.7.3 + coremltools 9.0) exports the
+**CTC branch** (`encoder + ctc_decoder` — one forward pass, no autoregressive RNNT loop) to a
+`.mlpackage`. Two variants:
+
+- **mel-input** (`stt_kk_ru_fastconformer_ctc.mlpackage`): mel features → log-probs.
+- **end-to-end** (`..._ctc_e2e.mlpackage`, `EXP051_RAW=1`): **raw 16 kHz audio → log-probs**,
+  NeMo's `AudioToMelSpectrogramPreprocessor` (incl. **STFT**) baked into the CoreML graph — so
+  the Swift app feeds raw samples and needs no feature code. **This is what the app ships.**
+
+Conversion gotchas solved:
+- CoreML can't run a CTC whose **output time-dim is data-dependent** (`RangeDim` →
+  *"data-dependent shapes were disabled"* crash). → **fixed 30 s window** input `[1,80,3001]`
+  / `[1,480000]`; callers pad/chunk to it.
+- coremltools `_cast` does `int(np.array([T]))` which **numpy ≥2 forbids** → pin `numpy<2`.
+- CoreML emits **Float16** logits → the Swift greedy decoder must read Float16 (reading as
+  Float32 = garbage; this was the one real app-side bug, now fixed).
+
+**Validation (`validate_coreml.py`, 12-min real RU-KK clip of `D3C8Yckcaa8`, 25×30 s chunks,
+NeMo CTC = reference):**
+
+| Model | CER vs NeMo | CoreML time / 730 s | RTF |
+|-------|-------------|---------------------|-----|
+| mel-input | **0.73%** | 2.9 s | 0.004 (~250×) |
+| e2e (raw, frontend in-graph) | **0.77%** | 6.1 s | 0.008 (~125×) |
+
+≈0.7% CER = the export is numerically faithful to NeMo. Code-switch transcribed cleanly
+(*"корейский язык … съездить туда и почувствовать эту атмосферу"*, *"сол кездерде егорь крид
+болсын"*). The **native Swift app** (`CoreMLFastConformerCTC`, `.computeUnits = .all`) was then
+run on the same clip and produced **identical** output — the full on-device path works.
 
 ## Native Swift app — `QazSpeechMac/`
 
@@ -86,14 +118,21 @@ AVFoundation · CoreML · Accelerate · SwiftUI · Foundation. **Builds clean** 
 
 ## Limitations / next (exp052)
 
-- Finish MLX mel-frontend parity **or** land the NeMo→CoreML export + `vocab.txt`, then
-  re-validate WER on the exp050 podcast clip.
+- CTC export only (greedy). RNNT/TDT branch (lower WER) would need 3-part encoder/decoder/joint
+  export + a Swift beam loop — deferred.
+- Fixed 30 s window wastes compute on short turns; add enumerated shapes (5/10/15/30 s) so the
+  app picks the smallest fitting window.
 - Swap the baseline VAD diarizer for a CoreML pyannote segmentation+embedding model.
+- Optional: finish the MLX mel-frontend parity (lighter than CoreML once matched).
 - Package `QazSpeechMac` as a signed `.app` (Xcode target) with entitlements.
 
 ## Artifacts
 
 - `scripts/exp051/` — `setup_mac.sh`, `convert_nemo_to_mlx.py`, `asr_mlx.py`,
-  `diarize_mac.py`, `srt_from_diar_mlx.py`, `summarize_codex.sh`, `README.md`.
-- `scripts/exp051/QazSpeechMac/` — native Swift app (Package.swift + `Sources/QazSpeech/`).
+  `diarize_mac.py`, `srt_from_diar_mlx.py`, `summarize_codex.sh`,
+  **`setup_export.sh`, `export_coreml.py`, `validate_coreml.py`**, `README.md`.
+- `scripts/exp051/QazSpeechMac/` — native Swift app (Package.swift + `Sources/QazSpeech/`),
+  ships the e2e CoreML model (loaded from `~/Library/Application Support/QazSpeech/models/`).
+- CoreML models (gitignored, 214 MB): `models/stt_kk_ru_fastconformer_ctc{,_e2e}.mlpackage`
+  + `vocab.txt` + `coreml_meta.json` + `validation_exp050_clip.json`.
 - Config: `configs/experiments/exp051_macos_mlx_audio_port.yaml`.

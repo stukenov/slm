@@ -1,5 +1,6 @@
 # exp051 — keep code, not heavyweight/derived artifacts
 .venv_mac/
+.venv_export/
 models/
 *.log
 QazSpeechMac/.build/

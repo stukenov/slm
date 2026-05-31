@@ -28,7 +28,7 @@ final class AppModel: ObservableObject {
     }
 
     private func makeASR() -> ASREngine {
-        let model = supportDir.appendingPathComponent("stt_kk_ru_fastconformer.mlpackage")
+        let model = supportDir.appendingPathComponent("stt_kk_ru_fastconformer_ctc_e2e.mlpackage")
         let vocab = supportDir.appendingPathComponent("vocab.txt")
         if FileManager.default.fileExists(atPath: model.path),
            FileManager.default.fileExists(atPath: vocab.path),

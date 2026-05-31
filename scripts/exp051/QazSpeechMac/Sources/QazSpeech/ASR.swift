@@ -43,14 +43,17 @@ struct SentencePieceVocab: Sendable {
 
 // MARK: - CoreML FastConformer (KK-RU). ANE/GPU accelerated via CoreML.
 
-/// Runs the KK-RU FastConformer-CTC exported to CoreML. The export is expected to
-/// take a raw 16 kHz waveform input (mel frontend baked into the graph) so Swift
-/// stays free of fragile feature-extraction code. See convert_nemo_to_coreml.py.
+/// Runs the KK-RU FastConformer-CTC exported to CoreML (e2e: raw 16 kHz audio ->
+/// mel frontend -> encoder -> CTC, all in-graph, so Swift needs no feature code).
+/// The export is fixed-window (CoreML can't run a data-dependent CTC time-dim), so
+/// each call pads/truncates to `window` samples. Validated at 0.77% CER vs NeMo on
+/// the exp050 podcast — see export_coreml.py / validate_coreml.py.
 final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
     private let model: MLModel
     private let vocab: SentencePieceVocab
     private let audioInputName: String
     private let lengthInputName: String?
+    private let window = 480_000   // 30 s @ 16 kHz — must match coreml_meta.json n_samp
 
     init(modelURL: URL, vocabURL: URL) throws {
         let cfg = MLModelConfiguration()
@@ -72,15 +75,17 @@ final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
 
     func transcribe(_ samples: [Float]) async throws -> String {
         guard !samples.isEmpty else { return "" }
-        let n = samples.count
-        let audio = try MLMultiArray(shape: [1, NSNumber(value: n)], dataType: .float32)
-        let ptr = audio.dataPointer.bindMemory(to: Float.self, capacity: n)
-        samples.withUnsafeBufferPointer { ptr.update(from: $0.baseAddress!, count: n) }
+        // fixed-window input: copy up to `window` samples, zero-pad the rest
+        let audio = try MLMultiArray(shape: [1, NSNumber(value: window)], dataType: .float32)
+        let ptr = audio.dataPointer.bindMemory(to: Float.self, capacity: window)
+        let copy = min(samples.count, window)
+        ptr.update(repeating: 0, count: window)
+        samples.withUnsafeBufferPointer { ptr.update(from: $0.baseAddress!, count: copy) }
 
         var feats: [String: Any] = [audioInputName: audio]
         if let lenName = lengthInputName {
             let len = try MLMultiArray(shape: [1], dataType: .int32)
-            len[0] = NSNumber(value: n)
+            len[0] = NSNumber(value: window)
             feats[lenName] = len
         }
         let out = try await model.prediction(from: MLDictionaryFeatureProvider(dictionary: feats))
@@ -102,13 +107,24 @@ final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
         let vAxis = dims.first { $0.element == blankCount }?.offset ?? dims.max { $0.element < $1.element }!.offset
         let tAxis = dims.first { $0.offset != vAxis }!.offset
         let T = shape[tAxis], V = shape[vAxis]
-        let p = logits.dataPointer.bindMemory(to: Float.self, capacity: logits.count)
         var ids = [Int](); ids.reserveCapacity(T)
+        // CoreML usually emits Float16 logits — reading them as Float32 yields garbage.
+        let at: (Int) -> Float
+        switch logits.dataType {
+        case .float16:
+            let p = logits.dataPointer.bindMemory(to: Float16.self, capacity: logits.count)
+            at = { Float(p[$0]) }
+        case .double:
+            let p = logits.dataPointer.bindMemory(to: Double.self, capacity: logits.count)
+            at = { Float(p[$0]) }
+        default:
+            let p = logits.dataPointer.bindMemory(to: Float.self, capacity: logits.count)
+            at = { p[$0] }
+        }
         for t in 0..<T {
             var best = 0; var bestVal = -Float.greatestFiniteMagnitude
             for v in 0..<V {
-                let idx = t * strides[tAxis] + v * strides[vAxis]
-                let val = p[idx]
+                let val = at(t * strides[tAxis] + v * strides[vAxis])
                 if val > bestVal { bestVal = val; best = v }
             }
             ids.append(best)

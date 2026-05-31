@@ -1536,7 +1536,8 @@ ssh riftuser@66.172.10.155 'screen -ls'
 
 Перенос каскада exp050 (`audio → ASR → диаризация → транскрипт → саммари`) с CUDA/kaznu на **Apple M1 (8 ГБ, macOS 26.5)**.
 
-- **ASR:** веса `nvidia/stt_kk_ru_fastconformer_hybrid_large` **портированы в MLX** и запускаются end-to-end на Metal (≈3.14 с на 4.2 с аудио). Конверсия `.nemo`→MLX решена по шагам (LSTM-нейминг, frozen BatchNorm running-stats, conv-layout `(O,I,H,W)→(O,H,W,I)`, дроп preprocessor-буферов). **Остаток:** паритет mel-фронтенда с NeMo (сейчас текст неверный). Для прод-приложения рекомендован **CoreML** (NeMo-экспорт несёт фронтенд, работает на ANE).
+- **ASR (CoreML — прод-путь, провалидирован):** `nvidia/stt_kk_ru_fastconformer_hybrid_large` экспортирован в CoreML (CTC-ветка) — два варианта: mel-вход и **end-to-end (сырое аудио→логиты, STFT-фронтенд в графе)**. **Валидация на подкасте exp050: CER 0.73% (mel) / 0.77% (e2e) против NeMo, ~125–250× realtime на M1.** Нативное Swift-приложение прогоняет e2e-модель и даёт идентичный текст. Грабли: `numpy<2` (coremltools `_cast`), фикс-окно 30 с (CoreML не тянет data-dependent CTC time-dim), логиты **Float16** (читать как Float16). 
+- **ASR (MLX — лёгкая альтернатива):** те же веса портированы в MLX и крутятся на Metal; остаток — паритет mel-фронтенда.
 - **Диаризация:** pyannote на **MPS** + нативный Swift VAD-fallback.
 - **Саммари:** codex CLI — без локальной LLM (8 ГБ RAM → стадии последовательно).
 - **Приложение `QazSpeechMac/`:** **чисто нативный Swift** (только Apple-фреймворки: AVFoundation / CoreML / Accelerate / SwiftUI / Foundation), UI на **Liquid Glass** (`.glassEffect`, `GlassEffectContainer`, `.buttonStyle(.glass)`). Собирается чисто (`swift build`, Swift 6.2 / macOS 26).

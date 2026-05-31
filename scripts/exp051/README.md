@@ -48,10 +48,24 @@ frontend ≠ NeMo's (`AudioToMelSpectrogramPreprocessor`: 80 mel, `per_feature` 
 dither/preemph). Matching the frontend (or feeding NeMo-computed features) is the
 open step before MLX ASR is usable.
 
-> **Production recommendation:** for the native app, prefer **CoreML** — NeMo's own
-> ONNX/CoreML export bakes the exact frontend into the graph, sidestepping this parity
-> problem. The MLX path is validated as *feasible* and is the lighter-weight option once
-> the frontend is matched.
+> **Production recommendation (realized):** the native app uses **CoreML** (below). NeMo's
+> export bakes the exact frontend into the graph, sidestepping the MLX parity problem.
+
+### NeMo → CoreML export (validated — what the app ships)
+
+```bash
+bash setup_export.sh                              # separate .venv_export: nemo + coremltools (numpy<2!)
+source .venv_export/bin/activate
+export HF_TOKEN=$(cat ~/.cache/huggingface/token)
+python export_coreml.py                           # mel-input  -> models/stt_kk_ru_fastconformer_ctc.mlpackage
+EXP051_RAW=1 python export_coreml.py              # raw-audio  -> ..._ctc_e2e.mlpackage (frontend in-graph)
+python validate_coreml.py clip.wav --mlpackage models/stt_kk_ru_fastconformer_ctc_e2e.mlpackage --raw
+```
+
+Exports the **CTC branch** (one forward pass; greedy decode lives in the caller / Swift). Fixed
+30 s window (CoreML rejects data-dependent CTC time-dims). **Validated on the exp050 podcast:
+0.73% CER (mel) / 0.77% CER (e2e) vs NeMo, ~125–250× realtime on M1.** Gotchas: pin `numpy<2`
+(coremltools `_cast`), and CoreML emits **Float16** logits (read them as Float16, not Float32).
 
 ## Native Swift app (`QazSpeechMac/`)
 
