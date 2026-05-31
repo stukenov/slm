@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import QazSpeechKit
 
 struct MeetingDetailView: View {
@@ -8,6 +9,15 @@ struct MeetingDetailView: View {
     /// Live engine. `nil` ⇒ the view shows the static `Demo` gallery data (design scenes).
     /// Non-nil ⇒ the record bar + transcript pane render real `recorder` state.
     @State private var recorder: SessionRecorder?
+
+    /// Per-session document state the action buttons (file import, Саммари, Экспорт) act on.
+    @State private var vm = SessionViewModel()
+
+    /// The transcript Саммари/Экспорт should use: prefer the live recorder's output,
+    /// else the file-import / fed-in document text.
+    private var currentTranscript: String {
+        recorder?.transcript.plainText() ?? vm.transcriptText
+    }
 
     /// Build the real ASR from the support-dir CoreML model, falling back to NullASR
     /// (diarization-only) when the model isn't installed. Then start a live session.
@@ -31,6 +41,8 @@ struct MeetingDetailView: View {
         scene.live = .finalizing
         Task {
             await recorder?.finalize()
+            // Feed the finalized live transcript into the document so Саммари/Экспорт work.
+            vm.setTranscript(recorder?.transcript.plainText() ?? "")
             scene.live = .finalized
         }
     }
@@ -111,14 +123,14 @@ struct MeetingDetailView: View {
                     } else { scene.live = paused ? .recording : .paused }
                 } label: {
                     Image(systemName: paused ? "play.fill" : "pause.fill")
-                }.buttonStyle(.glass)
+                }.buttonStyle(.glass).accessibilityIdentifier("btn.pauseResume")
                 Button {
                     if recorder != nil { stopLive() } else { scene.live = .finalized }
                 } label: { Label("Стоп", systemImage: "stop.fill") }
-                    .buttonStyle(.glass).tint(.red)
+                    .buttonStyle(.glass).tint(.red).accessibilityIdentifier("btn.stop")
                 Button { withAnimation { scene.rail.toggle() } } label: {
                     Image(systemName: scene.rail ? "person.2.fill" : "person.2")
-                }.buttonStyle(.glass)
+                }.buttonStyle(.glass).accessibilityIdentifier("btn.toggleSpeakers")
                 typeBadge
             }
             .padding(Theme.s5)
@@ -158,8 +170,9 @@ struct MeetingDetailView: View {
             Spacer()
             // Real live-recording entry point: builds the CoreML ASR + SessionRecorder.
             Button { startLive() } label: { Label("Запись", systemImage: "record.circle") }
-                .buttonStyle(.glass).tint(.red)
-            Button { } label: { Label("Выбрать файл", systemImage: "folder") }.buttonStyle(.glassProminent)
+                .buttonStyle(.glass).tint(.red).accessibilityIdentifier("btn.record")
+            Button { vm.pickAndTranscribeFile() } label: { Label("Выбрать файл", systemImage: "folder") }
+                .buttonStyle(.glassProminent).accessibilityIdentifier("btn.pickFile")
         }
         .padding(Theme.s5).frame(maxWidth: .infinity, minHeight: 56)
         .glassEffect(.regular, in: .rect(cornerRadius: Theme.rBar))
@@ -174,7 +187,10 @@ struct MeetingDetailView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Button { } label: { Text("Открыть настройки") }.buttonStyle(.glass)
+            Button {
+                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)
+            } label: { Text("Открыть настройки") }
+                .buttonStyle(.glass).accessibilityIdentifier("btn.openSettings")
         }
         .padding(Theme.s5).glassEffect(.regular, in: .rect(cornerRadius: Theme.rCard))
     }
@@ -275,13 +291,20 @@ struct MeetingDetailView: View {
         .glassEffect(.regular, in: .rect(cornerRadius: Theme.rPane))
     }
 
-    private var summaryBody: some View {
-        VStack(alignment: .leading, spacing: Theme.s4) {
-            Text("Саммари появится по кнопке ниже — редакторский текст встречи на русском.")
-                .foregroundStyle(.secondary)
-            Text("Протокол ведётся вживую; Саммари — финальная проза.")
-                .font(.callout).foregroundStyle(.tertiary)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+    @ViewBuilder private var summaryBody: some View {
+        if !vm.summaryText.isEmpty {
+            Text(vm.summaryText)
+                .font(.callout)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: Theme.s4) {
+                Text("Саммари появится по кнопке ниже — редакторский текст встречи на русском.")
+                    .foregroundStyle(.secondary)
+                Text("Протокол ведётся вживую; Саммари — финальная проза.")
+                    .font(.callout).foregroundStyle(.tertiary)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     // MARK: actions
@@ -290,9 +313,15 @@ struct MeetingDetailView: View {
             Spacer()
             GlassEffectContainer(spacing: Theme.s5) {
                 HStack(spacing: Theme.s5) {
-                    Button { } label: { Label("Саммари", systemImage: "sparkles") }.buttonStyle(.glassProminent)
-                    Button { } label: { Label(scene.segment == .official ? "Экспорт черновика" : "Экспорт PDF",
-                                               systemImage: "arrow.down.doc") }.buttonStyle(.glass)
+                    Button { vm.summarize() } label: { Label("Саммари", systemImage: "sparkles") }
+                        .buttonStyle(.glassProminent).accessibilityIdentifier("btn.summary")
+                    Button {
+                        PDFExport.export(
+                            ProtocolPDFDocument(transcript: currentTranscript, summary: vm.summaryText),
+                            suggestedName: "Протокол — Проектный комитет.pdf")
+                    } label: { Label(scene.segment == .official ? "Экспорт черновика" : "Экспорт PDF",
+                                     systemImage: "arrow.down.doc") }
+                        .buttonStyle(.glass).accessibilityIdentifier("btn.exportPDF")
                 }
             }
         }
