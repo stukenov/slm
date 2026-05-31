@@ -1,35 +1,17 @@
 import SwiftUI
 
-// MARK: - Prototype state axes (mirror the spec enums, trimmed to what's visible)
+// MARK: - App enums
 
-enum LiveDemo: String { case fileIdle, recording, paused, finalizing, finalized, micDenied }
+/// Right-pane segment selector. Used by the real, session-driven detail view.
 enum Segment: String, CaseIterable { case proto = "Протокол", summary = "Саммари", official = "Официальный" }
-enum ProtoDemo { case updating, ready }
 
-// A gallery scene = a named snapshot a reviewer can flip to.
-struct DemoScene: Identifiable, Hashable {
-    let id: String
-    let title: String
-    var live: LiveDemo
-    var segment: Segment
-    var proto: ProtoDemo
-    var rail: Bool
-    var reduceMotion: Bool = false
-}
-
+// MARK: - Navigation chrome seed data
+//
+// `Demo` now holds ONLY the sidebar/sessions-list seed data (projects, sessions) and
+// the DEBUG-only speaker-rail sample. It no longer feeds the transcript / Протокол /
+// Саммари panes — those render real `MeetingSession` content. Persistence will replace
+// this seed entirely.
 enum Demo {
-    static let scenes: [DemoScene] = [
-        .init(id: "rec", title: "Запись + Протокол", live: .recording, segment: .proto, proto: .ready, rail: false),
-        .init(id: "rail", title: "Запись + панель спикеров", live: .recording, segment: .proto, proto: .updating, rail: true),
-        .init(id: "upd", title: "Протокол обновляется", live: .recording, segment: .proto, proto: .updating, rail: false),
-        .init(id: "summary", title: "Вкладка Саммари", live: .recording, segment: .summary, proto: .ready, rail: false),
-        .init(id: "official", title: "Официальный протокол (черновик)", live: .finalized, segment: .official, proto: .ready, rail: false),
-        .init(id: "paused", title: "Пауза", live: .paused, segment: .proto, proto: .ready, rail: false),
-        .init(id: "finalized", title: "Запись завершена", live: .finalized, segment: .proto, proto: .ready, rail: false),
-        .init(id: "fileIdle", title: "Файл · пусто", live: .fileIdle, segment: .proto, proto: .ready, rail: false),
-        .init(id: "micDenied", title: "Нет доступа к микрофону", live: .micDenied, segment: .proto, proto: .ready, rail: false),
-    ]
-
     // Sidebar
     struct Project: Identifiable, Hashable { let id = UUID(); let name: String; let icon: String; let sessions: Int }
     static let smartLists = [("Все сессии", "tray.full"), ("Недавние", "clock"), ("Без проекта", "tray")]
@@ -49,26 +31,7 @@ enum Demo {
         Session(title: "Синк по релизу", meta: "27 мая · 18 мин · 3 уч.", status: "расшифровано", symbol: "text.alignleft", tint: .neutral),
     ]
 
-    // Transcript (settled + one interim), KK-RU code-switch
-    struct Line: Identifiable { let id = UUID(); let t, speaker, text: String; let settled: Bool; let divider: Bool }
-    static let transcript: [Line] = [
-        .init(t: "00:11", speaker: "Динара Қ.", text: "бүгінгі күн тәртібінде релиз даталары и маркетинг бюджет", settled: true, divider: false),
-        .init(t: "00:23", speaker: "Динара Қ.", text: "нам нужно перенести релиз потому что команда не успевает", settled: true, divider: true),
-        .init(t: "00:31", speaker: "Голос B", text: "асхат сметаны жума күніне дейін дайындау керек деп ойлаймын", settled: true, divider: false),
-        .init(t: "00:44", speaker: "Голос C", text: "подрядчик деген сұрақ бойынша менің ойымша керек", settled: false, divider: false),
-    ]
-
-    // Operational protocol
-    static let decisions = ["Перенести релиз на Q3 — команда не успевает",
-                            "Маркетинг-бюджет утвердить после оценки сметы"]
-    struct Action: Identifiable { let id = UUID(); let task, who: String; let due: String? }
-    static let actions = [
-        Action(task: "Подготовить смету по подрядчику", who: "Асхат", due: "до пятницы"),
-        Action(task: "Согласовать новую дату релиза с командой", who: "Динара", due: nil),
-    ]
-    static let openQuestions = ["Кто финально утверждает бюджет?"]
-
-    // Speaker rail
+    // Speaker rail (DEBUG-only overlay sample — see SpeakerRail / MeetingDetailView #if DEBUG)
     struct Voice: Identifiable { let id = UUID(); let tag, name, role: String; let speaking: Bool; let named: Bool }
     static let voices = [
         Voice(tag: "Голос A", name: "Динара Қ.", role: "рук. отдела", speaking: false, named: true),

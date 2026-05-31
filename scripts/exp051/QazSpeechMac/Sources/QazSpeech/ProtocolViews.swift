@@ -1,24 +1,55 @@
 import SwiftUI
+import QazSpeechKit
 
-// Operational living протокол (right pane · Протокол tab)
+// Operational living протокол (right pane · Протокол tab) — driven by a real ProtocolDoc.
 struct ProtocolBody: View {
-    let updating: Bool
+    let doc: ProtocolDoc
+    let busy: Bool
+
     var body: some View {
+        if doc.isEmpty && !busy {
+            emptyState
+        } else {
+            content
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: Theme.s4) {
+            Image(systemName: "doc.text.magnifyingglass")
+                .font(.largeTitle).foregroundStyle(.tertiary)
+            Text("Протокол появится после записи или импорта аудио")
+                .font(.callout).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, Theme.s9)
+        .accessibilityIdentifier("protocol.empty")
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Theme.s6) {
-            section("О чём") {
-                Text("Квартальный обзор: сдвиг релиза, маркетинг-бюджет и подрядчик.")
-                    .foregroundStyle(.secondary)
+            if let topic = doc.topic, !topic.isEmpty {
+                section("О чём") {
+                    Text(topic).foregroundStyle(.secondary)
+                }
             }
-            section("Решения") {
-                ForEach(Demo.decisions, id: \.self) { bullet($0) }
+            if !doc.decisions.isEmpty {
+                section("Решения") {
+                    ForEach(doc.decisions, id: \.self) { bullet($0) }
+                }
             }
-            section("Поручения") {
-                ForEach(Demo.actions) { actionRow($0) }
+            if !doc.actions.isEmpty {
+                section("Поручения") {
+                    ForEach(doc.actions) { actionRow($0) }
+                }
             }
-            section("Открытые вопросы") {
-                ForEach(Demo.openQuestions, id: \.self) { bullet($0) }
+            if !doc.open.isEmpty {
+                section("Открытые вопросы") {
+                    ForEach(doc.open, id: \.self) { bullet($0) }
+                }
             }
-            if updating {
+            if busy {
                 HStack(spacing: Theme.s2) {
                     ProgressView().controlSize(.small)
                     Text("обновляется…").font(.callout).foregroundStyle(.secondary)
@@ -26,7 +57,7 @@ struct ProtocolBody: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(Theme.easeStandard, value: updating)
+        .animation(Theme.easeStandard, value: busy)
     }
 
     private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
@@ -43,13 +74,13 @@ struct ProtocolBody: View {
         }
     }
 
-    private func actionRow(_ a: Demo.Action) -> some View {
+    private func actionRow(_ a: ActionItem) -> some View {
         HStack(alignment: .top, spacing: Theme.s3) {
             Image(systemName: "arrowtriangle.right.fill").font(.system(size: 8)).padding(.top, 5).foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: Theme.s1) {
                 Text(a.task).frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: Theme.s2) {
-                    chip(a.who, "person.fill", tint: false)
+                    chip(a.assignee ?? "исполнитель не назван", "person.fill", tint: a.assignee != nil)
                     chip(a.due ?? "срок не указан", "calendar", tint: a.due != nil)
                 }
             }

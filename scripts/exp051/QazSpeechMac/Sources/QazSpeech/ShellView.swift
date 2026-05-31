@@ -1,8 +1,10 @@
 import SwiftUI
 
 struct ShellView: View {
-    @State private var scene: DemoScene = Demo.scenes[0]
     @State private var store = ProjectStore()
+    /// One shared, real meeting session drives the detail pane. Per-session wiring
+    /// (a session per selected list row) arrives with persistence later.
+    @State private var session = MeetingSession()
 
     var body: some View {
         NavigationSplitView {
@@ -10,8 +12,7 @@ struct ShellView: View {
         } content: {
             sessions.navigationSplitViewColumnWidth(min: 240, ideal: 270)
         } detail: {
-            MeetingDetailView(scene: $scene)
-                .overlay(alignment: .bottomLeading) { galleryPicker }
+            MeetingDetailView(session: session)
                 .navigationSplitViewColumnWidth(min: 620, ideal: 820)
         }
         .frame(minWidth: 1100, minHeight: 680)
@@ -77,31 +78,4 @@ struct ShellView: View {
     private func tintFor(_ t: Demo.SessionTint) -> Color {
         switch t { case .live: .red; case .draft: .orange; case .final: .accentColor; case .neutral: .secondary }
     }
-
-    // MARK: debug gallery picker
-    private var galleryPicker: some View {
-        HStack(spacing: Theme.s3) {
-            Image(systemName: "rectangle.3.group").foregroundStyle(.secondary)
-            Menu(scene.title) {
-                ForEach(Demo.scenes) { s in
-                    Button(s.title) { withAnimation(Theme.easeSlow) { scene = s.withMotion(scene.reduceMotion) } }
-                        .accessibilityIdentifier("btn.galleryScene.\(s.id)")
-                }
-            }.fixedSize()
-                .accessibilityIdentifier("menu.galleryScene")
-            Divider().frame(height: 16)
-            Toggle("Reduce Motion", isOn: Binding(
-                get: { scene.reduceMotion },
-                set: { scene.reduceMotion = $0 })).toggleStyle(.switch).controlSize(.mini)
-                .accessibilityIdentifier("toggle.reduceMotion")
-        }
-        .font(.caption)
-        .padding(.horizontal, Theme.s4).padding(.vertical, Theme.s2)
-        .glassEffect(.regular, in: .capsule)
-        .padding(Theme.s4)
-    }
-}
-
-extension DemoScene {
-    func withMotion(_ rm: Bool) -> DemoScene { var c = self; c.reduceMotion = rm; return c }
 }

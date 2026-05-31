@@ -2,55 +2,16 @@ import SwiftUI
 import AppKit
 import QazSpeechKit
 
+/// The real, session-driven meeting detail. Everything renders from a `MeetingSession`:
+/// the record bar keys off `session.recorder?.phase`, the transcript pane shows the live
+/// engine output (while recording/paused) or the finalized/imported text, and the right
+/// pane renders the real `ProtocolDoc` / summary. There is NO demo data on this path.
 struct MeetingDetailView: View {
-    @Binding var scene: DemoScene
+    @Bindable var session: MeetingSession
+
+    @State private var segment: Segment = .proto
+    @State private var showRail = false
     @Namespace private var glassNS
-
-    /// Live engine. `nil` ⇒ the view shows the static `Demo` gallery data (design scenes).
-    /// Non-nil ⇒ the record bar + transcript pane render real `recorder` state.
-    @State private var recorder: SessionRecorder?
-
-    /// Per-session document state the action buttons (file import, Саммари, Экспорт) act on.
-    @State private var vm = SessionViewModel()
-
-    /// The transcript Саммари/Экспорт should use: prefer the live recorder's output,
-    /// else the file-import / fed-in document text.
-    private var currentTranscript: String {
-        recorder?.transcript.plainText() ?? vm.transcriptText
-    }
-
-    /// Build the real ASR from the support-dir CoreML model, falling back to NullASR
-    /// (diarization-only) when the model isn't installed. Then start a live session.
-    private func startLive() {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("QazSpeech/models")
-        let model = base.appendingPathComponent("stt_kk_ru_fastconformer_ctc_e2e.mlpackage")
-        let vocab = base.appendingPathComponent("vocab.txt")
-        let asr: ASREngine = (try? CoreMLFastConformerCTC(modelURL: model, vocabURL: vocab)) ?? NullASR()
-        let rec = SessionRecorder(asr: asr)
-        recorder = rec
-        scene.live = .recording
-        Task {
-            if LiveRecorder.permission() == .undetermined { _ = await LiveRecorder.requestPermission() }
-            if LiveRecorder.permission() == .denied { scene.live = .micDenied; recorder = nil; return }
-            try? rec.start()
-        }
-    }
-
-    private func stopLive() {
-        scene.live = .finalizing
-        Task {
-            await recorder?.finalize()
-            // Feed the finalized live transcript into the document so Саммари/Экспорт work.
-            vm.setTranscript(recorder?.transcript.plainText() ?? "")
-            scene.live = .finalized
-        }
-    }
-
-    private func hhmmss(_ sec: Double) -> String {
-        let s = Int(max(0, sec))
-        return String(format: "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
-    }
 
     var body: some View {
         ZStack {
@@ -61,78 +22,97 @@ struct MeetingDetailView: View {
                 HStack(spacing: Theme.s7) {
                     transcriptPane
                         .overlay(alignment: .trailing) {
-                            if scene.rail { SpeakerRail(show: $scene.rail).transition(railTransition) }
+                            #if DEBUG
+                            // Speaker rail still renders demo voices; DEBUG-only until the
+                            // recorder exposes per-turn names. Never shown in release.
+                            if showRail { SpeakerRail(show: $showRail).transition(.move(edge: .trailing).combined(with: .opacity)) }
+                            #endif
                         }
                     rightPane
                 }
                 actionsRow
-                Text(statusText).font(.callout).foregroundStyle(.secondary)
+                if !session.status.isEmpty {
+                    Text(session.status).font(.callout).foregroundStyle(.secondary)
+                }
             }
             .padding(Theme.s8)
         }
-        .animation(scene.reduceMotion ? .easeInOut(duration: 0.18) : Theme.springGentle, value: scene.rail)
-        .animation(Theme.easeSlow, value: scene.live)
+        .animation(Theme.springGentle, value: showRail)
+        .animation(Theme.easeSlow, value: session.recorder?.phase)
     }
 
-    private var railTransition: AnyTransition {
-        scene.reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity)
+    private var phase: RecorderPhase { session.recorder?.phase ?? .idle }
+
+    private func hhmmss(_ sec: Double) -> String {
+        let s = Int(max(0, sec))
+        return String(format: "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+    }
+
+    private func short(_ sec: Double) -> String {
+        let s = Int(max(0, sec)); return String(format: "%02d:%02d", (s % 3600) / 60, s % 60)
     }
 
     // MARK: header
     private var header: some View {
         HStack(spacing: Theme.s4) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Проектный комитет").font(.headline)
-                Text("Сессия · 31 мая 2026").font(.caption).foregroundStyle(.secondary)
+                Text(session.title).font(.headline)
+                Text("Сессия").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if scene.live == .fileIdle {
-                Picker("", selection: .constant(1)) { Text("Файл").tag(0); Text("Запись").tag(1) }
-                    .pickerStyle(.segmented).fixedSize().labelsHidden()
-                    .accessibilityIdentifier("picker.inputMode")
-            }
+            typeBadge
         }
     }
 
-    // MARK: record bar (morphs per LiveDemo)
+    // MARK: record bar (morphs per recorder phase)
     @ViewBuilder private var recordBar: some View {
-        switch scene.live {
+        switch phase {
+        case .idle, .error: idleBar
         case .recording, .paused: liveBar
         case .finalizing: progressBar("Завершаю · определяю говорящих…")
         case .finalized: finishedBar
-        case .fileIdle: fileIdleBar
-        case .micDenied: micDeniedCard
         }
     }
 
+    private var idleBar: some View {
+        HStack(spacing: Theme.s4) {
+            Image(systemName: "doc.badge.plus").foregroundStyle(.tint)
+            Text("Запишите встречу или выберите аудиофайл").foregroundStyle(.secondary)
+            Spacer()
+            Button { session.startRecording() } label: { Label("Запись", systemImage: "record.circle") }
+                .buttonStyle(.glass).tint(.red).accessibilityIdentifier("btn.record")
+            Button { session.importFile() } label: { Label("Выбрать файл", systemImage: "folder") }
+                .buttonStyle(.glassProminent).accessibilityIdentifier("btn.pickFile")
+        }
+        .padding(Theme.s5).frame(maxWidth: .infinity, minHeight: 56)
+        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rBar))
+    }
+
     private var liveBar: some View {
-        let paused = scene.live == .paused
-        // Live engine present ⇒ show the real elapsed clock; gallery scenes keep the static label.
-        let clock = recorder.map { paused ? "ПАУЗА" : hhmmss($0.elapsedSec) } ?? (paused ? "ПАУЗА" : "00:14:32")
+        let paused = phase == .paused
+        let clock = paused ? "ПАУЗА" : hhmmss(session.recorder?.elapsedSec ?? 0)
         return GlassEffectContainer(spacing: Theme.s5) {
             HStack(spacing: Theme.s7) {
-                RecIndicator(paused: paused, reduceMotion: scene.reduceMotion)
+                RecIndicator(paused: paused, reduceMotion: false)
                 Text(clock)
                     .font(.system(.title3, design: .monospaced).weight(.medium)).monospacedDigit()
                     .foregroundStyle(paused ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                LevelMeter(active: !paused, reduceMotion: scene.reduceMotion)
+                LevelMeter(active: !paused, reduceMotion: false, rms: session.recorder?.meterRMS ?? 0)
                 Spacer()
                 Button {
-                    if let rec = recorder {
-                        if paused { try? rec.resume(); scene.live = .recording }
-                        else { rec.pause(); scene.live = .paused }
-                    } else { scene.live = paused ? .recording : .paused }
+                    session.pauseResume()
                 } label: {
                     Image(systemName: paused ? "play.fill" : "pause.fill")
                 }.buttonStyle(.glass).accessibilityIdentifier("btn.pauseResume")
                 Button {
-                    if recorder != nil { stopLive() } else { scene.live = .finalized }
+                    Task { await session.stop() }
                 } label: { Label("Стоп", systemImage: "stop.fill") }
                     .buttonStyle(.glass).tint(.red).accessibilityIdentifier("btn.stop")
-                Button { withAnimation { scene.rail.toggle() } } label: {
-                    Image(systemName: scene.rail ? "person.2.fill" : "person.2")
+                #if DEBUG
+                Button { withAnimation { showRail.toggle() } } label: {
+                    Image(systemName: showRail ? "person.2.fill" : "person.2")
                 }.buttonStyle(.glass).accessibilityIdentifier("btn.toggleSpeakers")
-                typeBadge
+                #endif
             }
             .padding(Theme.s5)
         }
@@ -151,59 +131,28 @@ struct MeetingDetailView: View {
     private var finishedBar: some View {
         HStack(spacing: Theme.s4) {
             Image(systemName: "checkmark.circle").foregroundStyle(.secondary)
-            Text("Запись завершена · 00:23:41").foregroundStyle(.secondary)
+            Text("Запись завершена").foregroundStyle(.secondary)
             Spacer()
             Button {
-                if recorder != nil { recorder = nil }   // drop the finalized live session
-                startLive()
+                session.recorder = nil
+                session.startRecording()
             } label: { Label("Новая запись", systemImage: "record.circle") }
                 .buttonStyle(.glass)
                 .accessibilityIdentifier("btn.newRecordingAfterFinish")
-            typeBadge
         }
         .padding(Theme.s5).frame(maxWidth: .infinity, minHeight: 56)
         .glassEffect(.regular, in: .rect(cornerRadius: Theme.rBar))
-    }
-
-    private var fileIdleBar: some View {
-        HStack(spacing: Theme.s4) {
-            Image(systemName: "doc.badge.plus").foregroundStyle(.tint)
-            Text("Перетащите аудио или выберите файл").foregroundStyle(.secondary)
-            Spacer()
-            // Real live-recording entry point: builds the CoreML ASR + SessionRecorder.
-            Button { startLive() } label: { Label("Запись", systemImage: "record.circle") }
-                .buttonStyle(.glass).tint(.red).accessibilityIdentifier("btn.record")
-            Button { vm.pickAndTranscribeFile() } label: { Label("Выбрать файл", systemImage: "folder") }
-                .buttonStyle(.glassProminent).accessibilityIdentifier("btn.pickFile")
-        }
-        .padding(Theme.s5).frame(maxWidth: .infinity, minHeight: 56)
-        .glassEffect(.regular, in: .rect(cornerRadius: Theme.rBar))
-    }
-
-    private var micDeniedCard: some View {
-        HStack(alignment: .top, spacing: Theme.s4) {
-            Image(systemName: "mic.slash").foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: Theme.s1) {
-                Text("Нет доступа к микрофону").font(.callout.weight(.semibold)).foregroundStyle(.orange)
-                Text("Аудио не покидает устройство. Откройте Системные настройки → Конфиденциальность.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button {
-                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)
-            } label: { Text("Открыть настройки") }
-                .buttonStyle(.glass).accessibilityIdentifier("btn.openSettings")
-        }
-        .padding(Theme.s5).glassEffect(.regular, in: .rect(cornerRadius: Theme.rCard))
     }
 
     private var typeBadge: some View {
-        HStack(spacing: Theme.s2) {
-            Image(systemName: MeetingType.business.symbol).font(.caption2)
-            Text(MeetingType.business.rawValue).font(.caption.weight(.medium))
+        let type = MeetingType(rawValue: session.meetingType ?? "") ?? .detecting
+        return HStack(spacing: Theme.s2) {
+            Image(systemName: type.symbol).font(.caption2)
+            Text(session.meetingType ?? "определяется…").font(.caption.weight(.medium))
         }
         .padding(.horizontal, Theme.s4).padding(.vertical, Theme.s2)
         .glassEffect(.regular, in: .capsule)
+        .accessibilityIdentifier("badge.meetingType")
     }
 
     // MARK: transcript
@@ -212,22 +161,16 @@ struct MeetingDetailView: View {
             Text("Транскрипт").font(.headline)
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.s3) {
-                    if let rec = recorder {
-                        liveTranscriptBody(rec.transcript)   // real engine output
+                    if let live = session.liveTranscriptOrFinal {
+                        liveTranscriptBody(live)          // real engine output
+                    } else if !session.transcriptText.isEmpty {
+                        finalTranscriptBody(session.transcriptText)
                     } else {
-                        ForEach(Demo.transcript) { ln in     // static gallery design data
-                            if ln.divider { dividerRow }
-                            transcriptLine(ln)
-                        }
+                        emptyTranscriptState
                     }
                 }
                 .font(.system(.body, design: .monospaced))
                 .padding(Theme.s5)
-            }
-            .overlay(alignment: .bottomTrailing) {
-                Text("↓ К концу").font(.caption2)
-                    .padding(.horizontal, Theme.s4).padding(.vertical, 5)
-                    .glassEffect(.regular.interactive(), in: .capsule).padding(Theme.s4)
             }
             .frame(maxHeight: .infinity)
         }
@@ -235,12 +178,14 @@ struct MeetingDetailView: View {
         .glassEffect(.regular, in: .rect(cornerRadius: Theme.rPane))
     }
 
-    private func transcriptLine(_ ln: Demo.Line) -> some View {
-        (Text("[\(ln.t)] ").foregroundStyle(.tertiary)
-         + Text("\(ln.speaker): ").foregroundStyle(.tint)
-         + Text(ln.text).foregroundStyle(ln.settled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .id(ln.id)
+    private var emptyTranscriptState: some View {
+        VStack(spacing: Theme.s4) {
+            Image(systemName: "text.bubble").font(.largeTitle).foregroundStyle(.tertiary)
+            Text("Здесь появится расшифровка").foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, Theme.s9)
+        .accessibilityIdentifier("transcript.empty")
     }
 
     /// Render the live engine's transcript: sealed `settled` lines (primary) + the
@@ -260,8 +205,14 @@ struct MeetingDetailView: View {
         }
     }
 
-    private func short(_ sec: Double) -> String {
-        let s = Int(max(0, sec)); return String(format: "%02d:%02d", (s % 3600) / 60, s % 60)
+    /// Render the finalized/imported transcript text, one line per `\n`.
+    @ViewBuilder private func finalTranscriptBody(_ text: String) -> some View {
+        let lines = text.split(whereSeparator: \.isNewline).map(String.init)
+        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+            Text(line)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private var dividerRow: some View {
@@ -273,30 +224,35 @@ struct MeetingDetailView: View {
     // MARK: right pane — 3 segments
     private var rightPane: some View {
         VStack(alignment: .leading, spacing: Theme.s4) {
-            Picker("", selection: $scene.segment) {
+            Picker("", selection: $segment) {
                 ForEach(Segment.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }.pickerStyle(.segmented).labelsHidden()
                 .accessibilityIdentifier("picker.rightPaneSegment")
             ScrollView {
                 Group {
-                    switch scene.segment {
-                    case .proto: ProtocolBody(updating: scene.proto == .updating)
+                    switch segment {
+                    case .proto: ProtocolBody(doc: session.proto, busy: session.protocolBusy)
                     case .summary: summaryBody
                     case .official: OfficialProtocolView()
                     }
                 }
-                .transition(scene.reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .trailing)))
+                .transition(.opacity.combined(with: .move(edge: .trailing)))
             }
             .frame(maxHeight: .infinity)
-            .animation(Theme.easeSlow, value: scene.segment)
+            .animation(Theme.easeSlow, value: segment)
         }
         .padding(Theme.s5).frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassEffect(.regular, in: .rect(cornerRadius: Theme.rPane))
     }
 
     @ViewBuilder private var summaryBody: some View {
-        if !vm.summaryText.isEmpty {
-            Text(vm.summaryText)
+        if session.summaryBusy {
+            HStack(spacing: Theme.s2) {
+                ProgressView().controlSize(.small)
+                Text("Саммари через codex…").font(.callout).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        } else if !session.summaryText.isEmpty {
+            Text(session.summaryText)
                 .font(.callout)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -307,6 +263,7 @@ struct MeetingDetailView: View {
                 Text("Протокол ведётся вживую; Саммари — финальная проза.")
                     .font(.callout).foregroundStyle(.tertiary)
             }.frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("summary.empty")
         }
     }
 
@@ -316,28 +273,17 @@ struct MeetingDetailView: View {
             Spacer()
             GlassEffectContainer(spacing: Theme.s5) {
                 HStack(spacing: Theme.s5) {
-                    Button { vm.summarize() } label: { Label("Саммари", systemImage: "sparkles") }
+                    Button { Task { await session.summarize() } } label: { Label("Саммари", systemImage: "sparkles") }
                         .buttonStyle(.glassProminent).accessibilityIdentifier("btn.summary")
                     Button {
                         PDFExport.export(
-                            ProtocolPDFDocument(transcript: currentTranscript, summary: vm.summaryText),
-                            suggestedName: "Протокол — Проектный комитет.pdf")
-                    } label: { Label(scene.segment == .official ? "Экспорт черновика" : "Экспорт PDF",
+                            ProtocolPDFDocument(transcript: session.transcriptText, summary: session.summaryText),
+                            suggestedName: "Протокол — \(session.title).pdf")
+                    } label: { Label(segment == .official ? "Экспорт черновика" : "Экспорт PDF",
                                      systemImage: "arrow.down.doc") }
                         .buttonStyle(.glass).accessibilityIdentifier("btn.exportPDF")
                 }
             }
-        }
-    }
-
-    private var statusText: String {
-        switch scene.live {
-        case .recording: scene.proto == .updating ? "Идёт запись · протокол обновляется…" : "Идёт запись · протокол обновляется автоматически"
-        case .paused: "Пауза"
-        case .finalizing: "Завершаю…"
-        case .finalized: "Запись завершена · можно сделать саммари или официальный протокол"
-        case .fileIdle: "Готово к записи"
-        case .micDenied: "Нет доступа к микрофону"
         }
     }
 }
@@ -366,6 +312,8 @@ struct RecIndicator: View {
 
 struct LevelMeter: View {
     let active: Bool; let reduceMotion: Bool
+    /// Real mic amplitude (0…~1) from `SessionRecorder.meterRMS`; 0 ⇒ purely synthetic motion.
+    var rms: Float = 0
     var body: some View {
         TimelineView(.animation(minimumInterval: reduceMotion ? 0.08 : 0.033)) { ctx in
             let t = ctx.date.timeIntervalSinceReferenceDate
@@ -379,7 +327,11 @@ struct LevelMeter: View {
     }
     private func barHeight(_ i: Int, _ t: Double) -> CGFloat {
         guard active else { return 6 }
+        // Scale the synthetic wave by the real mic amplitude so the meter responds to
+        // actual loudness; clamp so a hot/quiet signal still reads. rms == 0 keeps the
+        // lively idle animation (e.g. NullASR / no signal yet).
+        let amp = rms > 0 ? Double(min(1, rms * 12)) : 1
         let v = (sin(t * 6 + Double(i) * 0.7) + 1) / 2 * ((sin(t * 2.3 + Double(i)) * 0.5) + 0.5)
-        return 6 + CGFloat(v) * 22
+        return 6 + CGFloat(v * amp) * 22
     }
 }
