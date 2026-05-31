@@ -65,7 +65,10 @@ public final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
     public init(modelURL: URL, vocabURL: URL) throws {
         let cfg = MLModelConfiguration()
         cfg.computeUnits = .all   // ANE + GPU + CPU
-        model = try MLModel(contentsOf: modelURL, configuration: cfg)
+        // MLModel(contentsOf:) only loads a *compiled* `.mlmodelc`. An `.mlpackage`/
+        // `.mlmodel` must be compiled first via `MLModel.compileModel(at:)`. Compile on
+        // demand and cache the result next to the source so we don't recompile each launch.
+        model = try MLModel(contentsOf: Self.compiledModelURL(for: modelURL), configuration: cfg)
         vocab = try SentencePieceVocab(contentsOf: vocabURL)
 
         let inputs = model.modelDescription.inputDescriptionsByName
@@ -78,6 +81,32 @@ public final class CoreMLFastConformerCTC: ASREngine, @unchecked Sendable {
         }
         audioInputName = main
         lengthInputName = inputs.keys.first { $0.lowercased().contains("len") }
+    }
+
+    /// Returns a compiled `.mlmodelc` URL for `url`. If `url` is already a compiled
+    /// model (`.mlmodelc`) it is returned as-is. Otherwise the source (`.mlpackage` /
+    /// `.mlmodel`) is compiled with `MLModel.compileModel(at:)`; the result is cached
+    /// alongside the source as `<name>.mlmodelc` and reused on subsequent loads.
+    private static func compiledModelURL(for url: URL) throws -> URL {
+        if url.pathExtension == "mlmodelc" { return url }
+        let cached = url.deletingPathExtension().appendingPathExtension("mlmodelc")
+        let fm = FileManager.default
+        // Reuse the cache only if it's newer than the source (re-export ⇒ recompile).
+        if fm.fileExists(atPath: cached.path),
+           let srcDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+           let cacheDate = (try? cached.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+           cacheDate >= srcDate {
+            return cached
+        }
+        let compiled = try MLModel.compileModel(at: url)   // temp location
+        try? fm.removeItem(at: cached)
+        do {
+            try fm.copyItem(at: compiled, to: cached)
+            return cached
+        } catch {
+            // Couldn't persist the cache (e.g. read-only dir) — fall back to the temp build.
+            return compiled
+        }
     }
 
     public func transcribe(_ samples: [Float]) async throws -> String {

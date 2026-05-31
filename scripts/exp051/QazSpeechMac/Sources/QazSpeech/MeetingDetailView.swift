@@ -1,8 +1,44 @@
 import SwiftUI
+import QazSpeechKit
 
 struct MeetingDetailView: View {
     @Binding var scene: DemoScene
     @Namespace private var glassNS
+
+    /// Live engine. `nil` ⇒ the view shows the static `Demo` gallery data (design scenes).
+    /// Non-nil ⇒ the record bar + transcript pane render real `recorder` state.
+    @State private var recorder: SessionRecorder?
+
+    /// Build the real ASR from the support-dir CoreML model, falling back to NullASR
+    /// (diarization-only) when the model isn't installed. Then start a live session.
+    private func startLive() {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("QazSpeech/models")
+        let model = base.appendingPathComponent("stt_kk_ru_fastconformer_ctc_e2e.mlpackage")
+        let vocab = base.appendingPathComponent("vocab.txt")
+        let asr: ASREngine = (try? CoreMLFastConformerCTC(modelURL: model, vocabURL: vocab)) ?? NullASR()
+        let rec = SessionRecorder(asr: asr)
+        recorder = rec
+        scene.live = .recording
+        Task {
+            if LiveRecorder.permission() == .undetermined { _ = await LiveRecorder.requestPermission() }
+            if LiveRecorder.permission() == .denied { scene.live = .micDenied; recorder = nil; return }
+            try? rec.start()
+        }
+    }
+
+    private func stopLive() {
+        scene.live = .finalizing
+        Task {
+            await recorder?.finalize()
+            scene.live = .finalized
+        }
+    }
+
+    private func hhmmss(_ sec: Double) -> String {
+        let s = Int(max(0, sec))
+        return String(format: "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+    }
 
     var body: some View {
         ZStack {
@@ -58,18 +94,27 @@ struct MeetingDetailView: View {
 
     private var liveBar: some View {
         let paused = scene.live == .paused
+        // Live engine present ⇒ show the real elapsed clock; gallery scenes keep the static label.
+        let clock = recorder.map { paused ? "ПАУЗА" : hhmmss($0.elapsedSec) } ?? (paused ? "ПАУЗА" : "00:14:32")
         return GlassEffectContainer(spacing: Theme.s5) {
             HStack(spacing: Theme.s7) {
                 RecIndicator(paused: paused, reduceMotion: scene.reduceMotion)
-                Text(paused ? "ПАУЗА" : "00:14:32")
+                Text(clock)
                     .font(.system(.title3, design: .monospaced).weight(.medium)).monospacedDigit()
                     .foregroundStyle(paused ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                 LevelMeter(active: !paused, reduceMotion: scene.reduceMotion)
                 Spacer()
-                Button { scene.live = paused ? .recording : .paused } label: {
+                Button {
+                    if let rec = recorder {
+                        if paused { try? rec.resume(); scene.live = .recording }
+                        else { rec.pause(); scene.live = .paused }
+                    } else { scene.live = paused ? .recording : .paused }
+                } label: {
                     Image(systemName: paused ? "play.fill" : "pause.fill")
                 }.buttonStyle(.glass)
-                Button { scene.live = .finalized } label: { Label("Стоп", systemImage: "stop.fill") }
+                Button {
+                    if recorder != nil { stopLive() } else { scene.live = .finalized }
+                } label: { Label("Стоп", systemImage: "stop.fill") }
                     .buttonStyle(.glass).tint(.red)
                 Button { withAnimation { scene.rail.toggle() } } label: {
                     Image(systemName: scene.rail ? "person.2.fill" : "person.2")
@@ -95,7 +140,10 @@ struct MeetingDetailView: View {
             Image(systemName: "checkmark.circle").foregroundStyle(.secondary)
             Text("Запись завершена · 00:23:41").foregroundStyle(.secondary)
             Spacer()
-            Button { scene.live = .recording } label: { Label("Новая запись", systemImage: "record.circle") }
+            Button {
+                if recorder != nil { recorder = nil }   // drop the finalized live session
+                startLive()
+            } label: { Label("Новая запись", systemImage: "record.circle") }
                 .buttonStyle(.glass)
             typeBadge
         }
@@ -108,6 +156,9 @@ struct MeetingDetailView: View {
             Image(systemName: "doc.badge.plus").foregroundStyle(.tint)
             Text("Перетащите аудио или выберите файл").foregroundStyle(.secondary)
             Spacer()
+            // Real live-recording entry point: builds the CoreML ASR + SessionRecorder.
+            Button { startLive() } label: { Label("Запись", systemImage: "record.circle") }
+                .buttonStyle(.glass).tint(.red)
             Button { } label: { Label("Выбрать файл", systemImage: "folder") }.buttonStyle(.glassProminent)
         }
         .padding(Theme.s5).frame(maxWidth: .infinity, minHeight: 56)
@@ -143,9 +194,13 @@ struct MeetingDetailView: View {
             Text("Транскрипт").font(.headline)
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.s3) {
-                    ForEach(Demo.transcript) { ln in
-                        if ln.divider { dividerRow }
-                        transcriptLine(ln)
+                    if let rec = recorder {
+                        liveTranscriptBody(rec.transcript)   // real engine output
+                    } else {
+                        ForEach(Demo.transcript) { ln in     // static gallery design data
+                            if ln.divider { dividerRow }
+                            transcriptLine(ln)
+                        }
                     }
                 }
                 .font(.system(.body, design: .monospaced))
@@ -168,6 +223,27 @@ struct MeetingDetailView: View {
          + Text(ln.text).foregroundStyle(ln.settled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)))
             .frame(maxWidth: .infinity, alignment: .leading)
             .id(ln.id)
+    }
+
+    /// Render the live engine's transcript: sealed `settled` lines (primary) + the
+    /// in-progress `interim` chunk (secondary), with a divider where the voice changed.
+    @ViewBuilder private func liveTranscriptBody(_ t: LiveTranscript) -> some View {
+        ForEach(t.settled) { line in
+            if line.voiceChanged { dividerRow }
+            (Text("[\(short(line.startSec))] ").foregroundStyle(.tertiary)
+             + Text("\(line.voice): ").foregroundStyle(.tint)
+             + Text(line.text).foregroundStyle(.primary))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .id(line.id)
+        }
+        if !t.interim.isEmpty {
+            (Text("… ").foregroundStyle(.tertiary) + Text(t.interim).foregroundStyle(.secondary))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func short(_ sec: Double) -> String {
+        let s = Int(max(0, sec)); return String(format: "%02d:%02d", (s % 3600) / 60, s % 60)
     }
 
     private var dividerRow: some View {
