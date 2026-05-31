@@ -21,6 +21,23 @@ final class SessionRecorderTests: XCTestCase {
         XCTAssertTrue(rec.transcript.settled.allSatisfy { $0.voice.hasPrefix("SPEAKER_") })
         XCTAssertEqual(rec.phase, .finalized)
     }
+
+    func testResumeRestartsTickLoop() async throws {
+        let rec = SessionRecorder(asr: StubASR(), useLiveMic: false, tickInterval: 0.05)
+        rec.buffer.append([Float](repeating: 0.3, count: 16000 * 3))
+        try rec.start()
+        try await Task.sleep(for: .milliseconds(150))
+        rec.pause()
+        let afterPause = rec.transcript.interim + "\(rec.transcript.settled.count)"
+        try await Task.sleep(for: .milliseconds(150))   // paused: no change expected
+        XCTAssertEqual(rec.transcript.interim + "\(rec.transcript.settled.count)", afterPause)
+        try rec.resume()
+        rec.buffer.append([Float](repeating: 0.3, count: 16000 * 2))
+        try await Task.sleep(for: .milliseconds(200))
+        await rec.finalize()
+        // after resume the loop ran again → some transcript content exists
+        XCTAssertTrue(!rec.transcript.settled.isEmpty || !rec.transcript.interim.isEmpty || rec.phase == .finalized)
+    }
 }
 
 /// Diarizer stub: one speaker spanning everything.

@@ -5,7 +5,12 @@ import Accelerate
 /// tail windows (for the rolling ASR window + meter) and global-index slices
 /// (so the transcriber can address audio by absolute position). A serial queue
 /// guards all access — the AVAudioEngine tap thread writes, the UI/ASR read.
-public final class AudioRingBuffer {
+///
+/// `@unchecked Sendable`: all mutable state (`storage`, `head`, `filled`,
+/// `_totalAppended`) is accessed exclusively inside the serial dispatch queue
+/// `q`, so the type is safe to share across concurrency domains even though the
+/// compiler cannot verify the queue-based synchronization on its own.
+public final class AudioRingBuffer: @unchecked Sendable {
     private var storage: [Float]
     private let capacity: Int
     private var head = 0                 // next write position (mod capacity)
