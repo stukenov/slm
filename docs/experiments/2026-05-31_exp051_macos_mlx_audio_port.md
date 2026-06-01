@@ -4,7 +4,7 @@
 **Type:** Engineering port + native app (no training)
 **Status:** ✅ Native Swift app builds & runs real ASR · ✅ **NeMo→CoreML export validated on the exp050 podcast (0.77% CER vs NeMo, ~125× realtime)** · ✅ NeMo→MLX runs on Metal (parity pending)
 **Builds on:** [exp050 PoC](2026-05-31_exp050_audio_pipeline_poc.md) · [exp049 survey](2026-05-31_exp049_audio_pipeline_survey.md)
-**Scripts:** `scripts/exp051/` · **App:** `scripts/exp051/QazSpeechMac/`
+**Scripts:** `scripts/exp051/` · **App (PRODUCT, split out):** `~/QazSync` (own repo; see [scripts/exp051/PRODUCT.md](../../scripts/exp051/PRODUCT.md)). The `scripts/exp051/QazSpeechMac` symlink still resolves to it. This experiment produces the CoreML model the app ships.
 
 ## Goal
 

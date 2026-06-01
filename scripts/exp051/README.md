@@ -4,8 +4,9 @@ Port of the exp050 KK-RU cascade (`audio → ASR → diarization → transcript 
 to **macOS / Apple Silicon**, max-accelerated, **no Qwen**. Two deliverables:
 
 1. **Python reference + model-conversion tooling** (MLX-accelerated, `.venv_mac`).
-2. **`QazSpeechMac/`** — a **pure-native Swift app** (Apple frameworks only,
-   Liquid Glass UI) that runs the whole pipeline on-device.
+2. **The native Swift app** — split out into its own product repo at **`~/QazSync`**
+   (was `QazSpeechMac/`; the `QazSpeechMac` symlink here still points to it). See
+   [PRODUCT.md](./PRODUCT.md). This experiment produces the CoreML model that app ships.
 
 Validated on this machine: **Apple M1, 8 GB RAM, macOS 26.5, Swift 6.2 / Xcode 26.3.**
 
