@@ -1,0 +1,27 @@
+segment:
+  sifatida: "sifat i da"
+  yordamida: "yordam i da"
+  faoliyatini: "faoliyat i ni"
+  quyidagi: "quyi da gi"
+  holda: "hol da"
+  nisbatan: "nisbatan"
+  foydalanish: "foyda lan ish"
+  mamlakatimizda: "mamlakat imiz da"
+  xo'jaligimizda: "xo'jalig imiz da"
+  "boʻyicha": "boʻyicha"
+  ijtimoiy: "ijtimoiy"
+  mavjud: "mavjud"
+  ushbu: "ushbu"
+  президентимизга: "президент имиз га"
+  мамалакатимизда: "мамалакатимизда"
+  мамлакатимизда: "мамлакат имиз да"
+  quyida: "quyi da"
+  "oʻrtasidagi": "oʻrta si da gi"
+  "ўртасидаги": "ўрта си да ги"
+  "örtasida": "örta si da"
+tokens:
+  "Biz Toshkentga bordik": ["Biz", " Toshkent", "ga", " bor", "di", "k"]
+  "Биз Тошкентга бордик": ["Биз", " Тошкент", "га", " бор", "ди", "к"]
+  "Bu Özbekistonda": ["Bu", " Özbekiston", "da"]
+roundtrip:
+  - "Mazkur masala bo‘yicha\n Ўзбекистон Президенти fikri."

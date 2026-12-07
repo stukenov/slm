@@ -1,0 +1,24 @@
+experiment_name: exp078_uz_manual_possessive_benchmark
+questions:
+  - Does the published engine reproduce without the runtime grammar?
+  - How much does the grammar cost on one CPU thread?
+  - How well does the tokenizer preserve at least one reference stem boundary and the whole stem?
+encoding_rounds: 3
+latin:
+  url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
+  member: ./flores200_dataset/dev/uzn_Latn.dev
+  sha256: 08175c04d6d4518108245e89c89bc5789515f335677729715a784def4fc1c7d7
+cyrillic:
+  repo: Digitaluz/uzbek-language-corpus
+  revision: 69767c13e8b22eba7ac23ce1e99bb72a6e048cf0
+  filename: data/train-00005-of-00136.parquet
+  rows: 1000
+  min_words: 8
+  max_chars: 400
+external_boundary:
+  url: https://raw.githubusercontent.com/UlugbekSalaev/uznlp_datasets/8ca6c9aa1b28888ce9bda33d2c2d74ebd56874a1/dataset.txt
+  sha256: 3a3c6f82e8022b1bb3e25b6724d6288ea38d404de5a813a4e56e5d51b62623b1
+baselines:
+  - name: Uzbek BPE 32K
+    repo: IslombekT/uzbek-bpe-v2-32k
+    revision: 945bf5be76881ad7ba2f1ab3ec6fd9e889bd8b29

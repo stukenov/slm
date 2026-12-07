@@ -1,0 +1,4 @@
+experiment_name: exp066_uz_manual_bpe
+grammar: ../../tokenizers/uzbek-manual-bpe-v1/grammar.yaml
+output_dir: ../../tokenizers/uzbek-manual-bpe-v1
+evaluation: ../../eval/tokenizers/uzbek_manual_v1.yaml

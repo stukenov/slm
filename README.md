@@ -16,6 +16,17 @@ All models follow the **SozKZ** naming standard under [`stukenov/`](https://hugg
 | MoE 3B init | ~3B | MoE (shared router) | [stukenov/sozkz-moe-mix-3b-kk-base-v1-init](https://huggingface.co/stukenov/sozkz-moe-mix-3b-kk-base-v1-init) |
 | Kazakh BPE 50K | — | Tokenizer | [stukenov/sozkz-vocab-bpe-50k-kk-v3](https://huggingface.co/stukenov/sozkz-vocab-bpe-50k-kk-v3) |
 
+## SozUZ Uzbek Manual BPE 47K
+
+[SozUZ 47K on Hugging Face](https://huggingface.co/stukenov/sozuz-vocab-bpe-47k-uz-manual) has one 46,850-token vocabulary for Uzbek Cyrillic, traditional Latin, and 2027 Latin. The expanded grammar uses 262 additional stems selected by hand using frequencies from the full Digitaluz corpus.
+
+```bash
+python -m slm.uzbek_tokenizer build --config configs/experiments/exp091_uz_manual_stem_expansion_extended.yaml
+python -m slm.uzbek_tokenizer encode --bundle tokenizers/uzbek-manual-bpe-digitaluz-stems-expanded "vakili вакиллари bosqiçlarimizga"
+```
+
+[Full development report](https://huggingface.co/stukenov/sozuz-vocab-bpe-47k-uz-manual/blob/main/README_WORK.md) · [Authored grammar](tokenizers/uzbek-manual-bpe-digitaluz-stems-expanded/grammar.yaml) · [Benchmark results](docs/experiments/2026-12-07_sozuz_manual_stem_expansion.md) · [Earlier SozUZ 38K](https://huggingface.co/stukenov/sozuz-vocab-bpe-38k-uz-manual)
+
 ## Dataset
 
 Training corpus: **~9B tokens** of Kazakh text, deduplicated from multiple public sources.
@@ -93,7 +104,7 @@ docs/              Model cards, papers, planning docs
 - **Config inheritance**: experiment configs extend `configs/base.yaml`
 - **Pre-tokenized datasets** on HF Hub for fast training
 - **Automated cloud pipeline**: vast.ai GPU selection, training, HF upload, self-destruct
-- **SozKZ naming standard** for all HuggingFace publications
+- **SozKZ** for Kazakh releases and **SozUZ** for Uzbek releases
 
 ## License
 

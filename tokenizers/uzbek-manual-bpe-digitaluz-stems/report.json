@@ -1,0 +1,65 @@
+{
+  "vocab_size": 44963,
+  "merges": 44520,
+  "authored_stems": 1953,
+  "affix_surfaces": 127,
+  "special_ids": {
+    "<|endoftext|>": 0,
+    "<|padding|>": 1,
+    "<|startoftext|>": 2
+  },
+  "validation_suites": {
+    "latin": {
+      "segmentation_cases": 124,
+      "roundtrip_cases": 134,
+      "failures": []
+    },
+    "cyrillic": {
+      "segmentation_cases": 123,
+      "roundtrip_cases": 130,
+      "failures": []
+    },
+    "reform_and_spaces": {
+      "segmentation_cases": 54,
+      "token_cases": 5,
+      "roundtrip_cases": 65,
+      "failures": []
+    },
+    "possessive_alternations": {
+      "segmentation_cases": 30,
+      "roundtrip_cases": 32,
+      "failures": []
+    },
+    "literal_specials": {
+      "segmentation_cases": 0,
+      "literal_special_cases": 4,
+      "roundtrip_cases": 4,
+      "failures": []
+    },
+    "curated_word_boundaries": {
+      "segmentation_cases": 20,
+      "token_cases": 3,
+      "roundtrip_cases": 24,
+      "failures": []
+    },
+    "corpus_morphology": {
+      "segmentation_cases": 30,
+      "roundtrip_cases": 32,
+      "failures": []
+    },
+    "productive_voice": {
+      "segmentation_cases": 21,
+      "roundtrip_cases": 23,
+      "failures": []
+    },
+    "added_stem_families": {
+      "segmentation_cases": 42,
+      "token_cases": 3,
+      "roundtrip_cases": 46,
+      "failures": []
+    }
+  },
+  "segmentation_cases": 444,
+  "roundtrip_cases": 490,
+  "failures": []
+}

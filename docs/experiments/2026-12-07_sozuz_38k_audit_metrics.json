@@ -1,0 +1,190 @@
+{
+  "experiment_name": "exp075_uz_sozuz_audit",
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "x86_64",
+    "tokenizers": "0.22.2",
+    "tokenizers_parallelism": "false",
+    "rounds": 7
+  },
+  "bpe_sha256": "00bd5b4e8fb7a142328a96491829ad131c9acec2e5aab860aad2d3e06b5a8fd2",
+  "different_grammar_and_core_lines": {
+    "latin": 888,
+    "cyrillic": 890,
+    "reformed_parallel": 899
+  },
+  "results": {
+    "SozUZ 38K": {
+      "vocab": 38195,
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 48992,
+          "tokens_per_word": 2.81919668546438,
+          "distinct_ids": 2911,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.40750400302931666,
+          "warm_median_seconds": 0.1643787691136822,
+          "warm_input_mib_per_second": 0.8237700620829118
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 74121,
+          "tokens_per_word": 2.93560140995683,
+          "distinct_ids": 3842,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.6242840278428048,
+          "warm_median_seconds": 0.3172852620482445,
+          "warm_input_mib_per_second": 1.07791243585493
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 48812,
+          "tokens_per_word": 2.808838761652664,
+          "distinct_ids": 2917,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.4066694069188088,
+          "warm_median_seconds": 0.19942498137243092,
+          "warm_input_mib_per_second": 0.6789702683477065
+        }
+      },
+      "external_stems": {
+        "items": 3288,
+        "correct_boundary": 2671,
+        "whole_stem": 2209
+      }
+    },
+    "SozUZ 38K without grammar": {
+      "vocab": 38195,
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 49400,
+          "tokens_per_word": 2.84267464610427,
+          "distinct_ids": 2996,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.05112582817673683,
+          "warm_median_seconds": 0.040006029419600964,
+          "warm_input_mib_per_second": 3.3847475193713255
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 74723,
+          "tokens_per_word": 2.959443938373797,
+          "distinct_ids": 3976,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.08120957692153752,
+          "warm_median_seconds": 0.08024143159855157,
+          "warm_input_mib_per_second": 4.262208722625363
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 49220,
+          "tokens_per_word": 2.832316722292554,
+          "distinct_ids": 3014,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.045154089108109474,
+          "warm_median_seconds": 0.04454171343240887,
+          "warm_input_mib_per_second": 3.0399287024094392
+        }
+      },
+      "external_stems": {
+        "items": 3288,
+        "correct_boundary": 2387,
+        "whole_stem": 1927
+      }
+    },
+    "SozUZ 10K": {
+      "vocab": 10167,
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 73185,
+          "tokens_per_word": 4.211359189780182,
+          "distinct_ids": 1321,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.3527235279325396,
+          "warm_median_seconds": 0.19180496886838228,
+          "warm_input_mib_per_second": 0.7059791497414751
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 106686,
+          "tokens_per_word": 4.225355459622163,
+          "distinct_ids": 1849,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.6024311070796102,
+          "warm_median_seconds": 0.37296459497883916,
+          "warm_input_mib_per_second": 0.9169924820737939
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 85623,
+          "tokens_per_word": 4.927091725169755,
+          "distinct_ids": 1071,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.3123815590515733,
+          "warm_median_seconds": 0.2000501110451296,
+          "warm_input_mib_per_second": 0.6768485776402787
+        }
+      },
+      "external_stems": {
+        "items": 3288,
+        "correct_boundary": 2782,
+        "whole_stem": 2006
+      }
+    },
+    "Uzbek BPE 32K": {
+      "vocab": 32040,
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 28562,
+          "tokens_per_word": 1.6435723328346186,
+          "distinct_ids": 6877,
+          "exact_roundtrips": 146,
+          "cold_seconds": 0.08023983798921108,
+          "warm_median_seconds": 0.06711785646621138,
+          "warm_input_mib_per_second": 2.017500497889994
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 45475,
+          "tokens_per_word": 1.8010614281753732,
+          "distinct_ids": 7471,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.13564411900006235,
+          "warm_median_seconds": 0.12762940651737154,
+          "warm_input_mib_per_second": 2.6796781322393977
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 29380,
+          "tokens_per_word": 1.69064334215675,
+          "distinct_ids": 6540,
+          "exact_roundtrips": 828,
+          "cold_seconds": 0.07109708478674293,
+          "warm_median_seconds": 0.07356259250082076,
+          "warm_input_mib_per_second": 1.840658798371809
+        }
+      },
+      "external_stems": {
+        "items": 3288,
+        "correct_boundary": 1363,
+        "whole_stem": 508
+      }
+    }
+  }
+}

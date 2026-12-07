@@ -1,0 +1,7 @@
+experiment_name: exp073_uz_manual_bpe_prioritize_base
+grammar: ../../tokenizers/uzbek-manual-bpe-v3/grammar.yaml
+output_dir: ../../tokenizers/uzbek-manual-bpe-v3
+evaluations:
+  latin: ../../eval/tokenizers/uzbek_manual_v1.yaml
+  cyrillic: ../../eval/tokenizers/uzbek_manual_cyrillic_v2.yaml
+  reform_and_spaces: ../../eval/tokenizers/uzbek_manual_reformed_v3.yaml

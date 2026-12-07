@@ -1,0 +1,32 @@
+{
+  "vocab_size": 38195,
+  "merges": 37752,
+  "authored_stems": 1652,
+  "affix_surfaces": 122,
+  "special_ids": {
+    "<|endoftext|>": 0,
+    "<|padding|>": 1,
+    "<|startoftext|>": 2
+  },
+  "validation_suites": {
+    "latin": {
+      "segmentation_cases": 124,
+      "roundtrip_cases": 134,
+      "failures": []
+    },
+    "cyrillic": {
+      "segmentation_cases": 123,
+      "roundtrip_cases": 130,
+      "failures": []
+    },
+    "reform_and_spaces": {
+      "segmentation_cases": 54,
+      "token_cases": 5,
+      "roundtrip_cases": 65,
+      "failures": []
+    }
+  },
+  "segmentation_cases": 301,
+  "roundtrip_cases": 329,
+  "failures": []
+}

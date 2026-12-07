@@ -1,0 +1,12 @@
+experiment_name: exp085_uz_manual_digitaluz_curated
+grammar: ../../tokenizers/uzbek-manual-bpe-digitaluz-final/grammar.yaml
+output_dir: ../../tokenizers/uzbek-manual-bpe-digitaluz-final
+evaluations:
+  latin: ../../eval/tokenizers/uzbek_manual_v1.yaml
+  cyrillic: ../../eval/tokenizers/uzbek_manual_cyrillic_v2.yaml
+  reform_and_spaces: ../../eval/tokenizers/uzbek_manual_reformed_v3.yaml
+  possessive_alternations: ../../eval/tokenizers/uzbek_manual_possessive_alternations.yaml
+  literal_specials: ../../eval/tokenizers/uzbek_manual_literal_specials.yaml
+  curated_word_boundaries: ../../eval/tokenizers/uzbek_manual_corpus_priorities.yaml
+  corpus_morphology: ../../eval/tokenizers/uzbek_manual_corpus_morphology.yaml
+  productive_voice: ../../eval/tokenizers/uzbek_manual_productive_voice.yaml

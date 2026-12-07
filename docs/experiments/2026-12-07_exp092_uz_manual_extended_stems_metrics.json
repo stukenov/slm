@@ -1,0 +1,302 @@
+{
+  "experiment_name": "exp092_uz_manual_extended_stems_benchmark",
+  "data_sha256": {
+    "latin": "aa137a300608e0f51dcb83121c479be25e890dc1941e1b7db2b5a24a67a07945",
+    "cyrillic_reference": "0c7c4ad2f986babc26b9b82e6e1882de38007aa1187184c4a3b67e17d3a22985",
+    "reformed_parallel": "22ef26e006a6924a4938f3c58f9121cfdb75f6a55b43b00f4b25c2d944204ec0",
+    "latin_devtest": "50450045a89b0171fd4e9913da52b43ddbb8c9174340e6a78f569fd86a5a0945",
+    "reformed_devtest_parallel": "b1e92289c304b59715903d941e743c18e6b7dab39934de3adef195a242ee8622"
+  },
+  "results": {
+    "published_42k": {
+      "vocab_size": 41552,
+      "merges": 41109,
+      "authored_stems": 1777,
+      "affix_surfaces": 127,
+      "special_ids": {
+        "<|endoftext|>": 0,
+        "<|padding|>": 1,
+        "<|startoftext|>": 2
+      },
+      "bpe_sha256": "1f41185f5d9b7c4c40f1f58d065382e580eec4f99813a9ec764d301c2a961e26",
+      "grammar_sha256": "bdf6e36fb65ebe13f93fcc960e8206b1400f73b02f5ec3d79ca4a26588d2bb11",
+      "external_latin": {
+        "items": 3288,
+        "correct_boundary": 2857,
+        "whole_stem": 2399
+      },
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 46798,
+          "tokens_per_word": 2.692945103003798,
+          "distinct_ids": 3028,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.42499408102594316,
+          "warm_median_seconds": 0.16184863355010748,
+          "warm_input_mib_per_second": 0.8366478348794234
+        },
+        "cyrillic_reference": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 70431,
+          "tokens_per_word": 2.7894570081983443,
+          "distinct_ids": 4056,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.6938033979386091,
+          "warm_median_seconds": 0.31532844295725226,
+          "warm_input_mib_per_second": 1.0846015870558725
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 46631,
+          "tokens_per_word": 2.6833352514673727,
+          "distinct_ids": 3028,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.42618255596607924,
+          "warm_median_seconds": 0.19564999139402062,
+          "warm_input_mib_per_second": 0.6920707338288896
+        },
+        "latin_devtest": {
+          "lines": 1012,
+          "text_bytes": 149475,
+          "tokens": 49224,
+          "tokens_per_word": 2.7032785984952494,
+          "distinct_ids": 3140,
+          "exact_roundtrips": 1012,
+          "cold_seconds": 0.37440881598740816,
+          "warm_median_seconds": 0.18125574849545956,
+          "warm_input_mib_per_second": 0.7864603998939934
+        },
+        "reformed_devtest_parallel": {
+          "lines": 1012,
+          "text_bytes": 149467,
+          "tokens": 49025,
+          "tokens_per_word": 2.6923499368444177,
+          "distinct_ids": 3141,
+          "exact_roundtrips": 1012,
+          "cold_seconds": 0.2112346098292619,
+          "warm_median_seconds": 0.21236111083999276,
+          "warm_input_mib_per_second": 0.6712285431474051
+        }
+      }
+    },
+    "manual_candidate": {
+      "vocab_size": 46850,
+      "merges": 46407,
+      "authored_stems": 2039,
+      "affix_surfaces": 127,
+      "special_ids": {
+        "<|endoftext|>": 0,
+        "<|padding|>": 1,
+        "<|startoftext|>": 2
+      },
+      "bpe_sha256": "c9149f521bc273f681c3df8469c31512c15c0ca52b2ffd1950924a2f400cf051",
+      "grammar_sha256": "33621430b2be9a41be5094345d41948497f88e52eb3604d729d77b208aee1f15",
+      "external_latin": {
+        "items": 3288,
+        "correct_boundary": 2859,
+        "whole_stem": 2463
+      },
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 45039,
+          "tokens_per_word": 2.5917251697548624,
+          "distinct_ids": 3274,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.43268871190957725,
+          "warm_median_seconds": 0.1645057445857674,
+          "warm_input_mib_per_second": 0.8231342265819328
+        },
+        "cyrillic_reference": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 67774,
+          "tokens_per_word": 2.6842251178264487,
+          "distinct_ids": 4411,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.7113158819265664,
+          "warm_median_seconds": 0.33082873199600726,
+          "warm_input_mib_per_second": 1.0337848457473777
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 44882,
+          "tokens_per_word": 2.582690758430199,
+          "distinct_ids": 3277,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.4344611121341586,
+          "warm_median_seconds": 0.1961084360955283,
+          "warm_input_mib_per_second": 0.6904528729795081
+        },
+        "latin_devtest": {
+          "lines": 1012,
+          "text_bytes": 149475,
+          "tokens": 47507,
+          "tokens_per_word": 2.6089845680707344,
+          "distinct_ids": 3390,
+          "exact_roundtrips": 1012,
+          "cold_seconds": 0.3785385738592595,
+          "warm_median_seconds": 0.18090089259203523,
+          "warm_input_mib_per_second": 0.7880031237120633
+        },
+        "reformed_devtest_parallel": {
+          "lines": 1012,
+          "text_bytes": 149467,
+          "tokens": 47316,
+          "tokens_per_word": 2.598495249601845,
+          "distinct_ids": 3390,
+          "exact_roundtrips": 1012,
+          "cold_seconds": 0.2132271509617567,
+          "warm_median_seconds": 0.2121026135282591,
+          "warm_input_mib_per_second": 0.672046594236339
+        }
+      }
+    },
+    "manual_prototype": {
+      "vocab_size": 44963,
+      "merges": 44520,
+      "authored_stems": 1953,
+      "affix_surfaces": 127,
+      "special_ids": {
+        "<|endoftext|>": 0,
+        "<|padding|>": 1,
+        "<|startoftext|>": 2
+      },
+      "bpe_sha256": "5208352a8369c97ad5e1ebee5db21ba48e25e54fc8d08a82c18310e6dbd6988e",
+      "grammar_sha256": "eac6bb66acb29df0ef84bbb8c8c103f29b1c01820dd6846967af267f43ff2ded",
+      "external_latin": {
+        "items": 3288,
+        "correct_boundary": 2859,
+        "whole_stem": 2462
+      },
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 45441,
+          "tokens_per_word": 2.6148578662676947,
+          "distinct_ids": 3210,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.435930741019547,
+          "warm_median_seconds": 0.1654920830624178,
+          "warm_input_mib_per_second": 0.8182283184315144
+        },
+        "cyrillic_reference": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 68617,
+          "tokens_per_word": 2.717612578715989,
+          "distinct_ids": 4301,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.7081052551511675,
+          "warm_median_seconds": 0.32511251349933445,
+          "warm_input_mib_per_second": 1.0519611379892122
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 45284,
+          "tokens_per_word": 2.6058234549430312,
+          "distinct_ids": 3213,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.4325163271278143,
+          "warm_median_seconds": 0.19888330448884517,
+          "warm_input_mib_per_second": 0.6808195060197736
+        },
+        "latin_devtest": {
+          "lines": 1012,
+          "text_bytes": 149475,
+          "tokens": 47942,
+          "tokens_per_word": 2.6328738535888845,
+          "distinct_ids": 3315,
+          "exact_roundtrips": 1012,
+          "cold_seconds": 0.38179420307278633,
+          "warm_median_seconds": 0.1830968795111403,
+          "warm_input_mib_per_second": 0.778552145866314
+        },
+        "reformed_devtest_parallel": {
+          "lines": 1012,
+          "text_bytes": 149467,
+          "tokens": 47751,
+          "tokens_per_word": 2.6223845351199957,
+          "distinct_ids": 3316,
+          "exact_roundtrips": 1012,
+          "cold_seconds": 0.21570951701141894,
+          "warm_median_seconds": 0.21530668798368424,
+          "warm_input_mib_per_second": 0.6620455703684167
+        }
+      }
+    },
+    "Uzbek BPE 32K": {
+      "vocab_size": 32040,
+      "external_latin": {
+        "items": 3288,
+        "correct_boundary": 1363,
+        "whole_stem": 508
+      },
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 28562,
+          "tokens_per_word": 1.6435723328346186,
+          "distinct_ids": 6877,
+          "exact_roundtrips": 146,
+          "cold_seconds": 0.0774254270363599,
+          "warm_median_seconds": 0.06885089993011206,
+          "warm_input_mib_per_second": 1.9667180672342772
+        },
+        "cyrillic_reference": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 45475,
+          "tokens_per_word": 1.8010614281753732,
+          "distinct_ids": 7471,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.13793934998102486,
+          "warm_median_seconds": 0.13853423937689513,
+          "warm_input_mib_per_second": 2.468745136318502
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 29380,
+          "tokens_per_word": 1.69064334215675,
+          "distinct_ids": 6540,
+          "exact_roundtrips": 828,
+          "cold_seconds": 0.07229248783551157,
+          "warm_median_seconds": 0.07349375751800835,
+          "warm_input_mib_per_second": 1.8423827776732944
+        },
+        "latin_devtest": {
+          "lines": 1012,
+          "text_bytes": 149475,
+          "tokens": 29942,
+          "tokens_per_word": 1.6443516942171454,
+          "distinct_ids": 7031,
+          "exact_roundtrips": 142,
+          "cold_seconds": 0.07817198801785707,
+          "warm_median_seconds": 0.07948169996961951,
+          "warm_input_mib_per_second": 1.7935004975901576
+        },
+        "reformed_devtest_parallel": {
+          "lines": 1012,
+          "text_bytes": 149467,
+          "tokens": 30832,
+          "tokens_per_word": 1.6932286232083036,
+          "distinct_ids": 6666,
+          "exact_roundtrips": 820,
+          "cold_seconds": 0.08016135008074343,
+          "warm_median_seconds": 0.08065128535963595,
+          "warm_input_mib_per_second": 1.7673969908188503
+        }
+      }
+    }
+  }
+}

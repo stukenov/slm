@@ -1,0 +1,111 @@
+{
+  "experiment_name": "exp078_uz_manual_possessive_benchmark",
+  "results": {
+    "published_38k": {
+      "vocab_size": 38195,
+      "merges": 37752,
+      "authored_stems": 1652,
+      "affix_surfaces": 122,
+      "special_ids": {
+        "<|endoftext|>": 0,
+        "<|padding|>": 1,
+        "<|startoftext|>": 2
+      },
+      "bpe_sha256": "00bd5b4e8fb7a142328a96491829ad131c9acec2e5aab860aad2d3e06b5a8fd2",
+      "grammar_sha256": "1a95d41c7d4abaf8c432d6b8693102cd09f1cf2d7f79aae5d2394032e4593f22",
+      "external_latin": {
+        "items": 3288,
+        "correct_boundary": 2671,
+        "whole_stem": 2209
+      },
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 48992,
+          "tokens_per_word": 2.81919668546438,
+          "distinct_ids": 2911,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.40315208910033107,
+          "warm_median_seconds": 0.16581132053397596,
+          "warm_input_mib_per_second": 0.8166529788305018
+        },
+        "cyrillic_reference": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 74121,
+          "tokens_per_word": 2.93560140995683,
+          "distinct_ids": 3842,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.6475308630615473,
+          "warm_median_seconds": 0.32121881656348705,
+          "warm_input_mib_per_second": 1.064712625910872
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 48812,
+          "tokens_per_word": 2.808838761652664,
+          "distinct_ids": 2917,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.40232617501169443,
+          "warm_median_seconds": 0.19268763903528452,
+          "warm_input_mib_per_second": 0.7027105308653503
+        }
+      }
+    },
+    "manual_candidate": {
+      "vocab_size": 38727,
+      "merges": 38284,
+      "authored_stems": 1657,
+      "affix_surfaces": 122,
+      "special_ids": {
+        "<|endoftext|>": 0,
+        "<|padding|>": 1,
+        "<|startoftext|>": 2
+      },
+      "bpe_sha256": "c6228378adce87cfd0a0aa85e94a547155a912607d7b40d323c0c97454b7fd36",
+      "grammar_sha256": "aa006012c171064d2fc62d6429e211b2bf86e1d9983d594095542e608fa86c8c",
+      "external_latin": {
+        "items": 3288,
+        "correct_boundary": 2671,
+        "whole_stem": 2209
+      },
+      "text": {
+        "latin": {
+          "lines": 997,
+          "text_bytes": 141988,
+          "tokens": 48993,
+          "tokens_per_word": 2.8192542294855563,
+          "distinct_ids": 2915,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.4184687070082873,
+          "warm_median_seconds": 0.16578214359469712,
+          "warm_input_mib_per_second": 0.8167967062178945
+        },
+        "cyrillic_reference": {
+          "lines": 1000,
+          "text_bytes": 358619,
+          "tokens": 74079,
+          "tokens_per_word": 2.9339379777416927,
+          "distinct_ids": 3856,
+          "exact_roundtrips": 1000,
+          "cold_seconds": 0.6696314830332994,
+          "warm_median_seconds": 0.328259889385663,
+          "warm_input_mib_per_second": 1.041874870290596
+        },
+        "reformed_parallel": {
+          "lines": 997,
+          "text_bytes": 141981,
+          "tokens": 48809,
+          "tokens_per_word": 2.8086661295891355,
+          "distinct_ids": 2920,
+          "exact_roundtrips": 997,
+          "cold_seconds": 0.4272957658395171,
+          "warm_median_seconds": 0.1965845504309982,
+          "warm_input_mib_per_second": 0.688780643345637
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+experiment_name: exp077_uz_manual_possessive_alternations
+grammar: ../../tokenizers/uzbek-manual-bpe-digitaluz/grammar.yaml
+output_dir: ../../tokenizers/uzbek-manual-bpe-digitaluz
+evaluations:
+  latin: ../../eval/tokenizers/uzbek_manual_v1.yaml
+  cyrillic: ../../eval/tokenizers/uzbek_manual_cyrillic_v2.yaml
+  reform_and_spaces: ../../eval/tokenizers/uzbek_manual_reformed_v3.yaml
+  possessive_alternations: ../../eval/tokenizers/uzbek_manual_possessive_alternations.yaml

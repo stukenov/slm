@@ -1,0 +1,53 @@
+{
+  "experiment_name": "exp067_uz_tokenizer_benchmark",
+  "data": {
+    "name": "FLORES-200 Northern Uzbek, devtest",
+    "url": "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
+    "member": "./flores200_dataset/devtest/uzn_Latn.devtest",
+    "sha256": "722b6d0cf62bbdd4b2ec2bd39721bff0d2021e948a2753a46b4af31ad9116beb"
+  },
+  "sentences": 1012,
+  "whitespace_words": 18209,
+  "results": {
+    "SozUZ Manual 6K": {
+      "vocab_size": 6216,
+      "total_tokens": 76997,
+      "tokens_per_whitespace_word": 4.2285133725081,
+      "unicode_chars_per_token": 1.9393482862968687,
+      "roundtrip_mismatches": 0,
+      "affix_spans_matched": 194,
+      "affix_spans_total": 194,
+      "annotated_words": 106
+    },
+    "Uzbek BPE 50K (EXP-065)": {
+      "vocab_size": 50257,
+      "total_tokens": 35013,
+      "tokens_per_whitespace_word": 1.9228403536712615,
+      "unicode_chars_per_token": 4.264815925513381,
+      "roundtrip_mismatches": 0,
+      "affix_spans_matched": 44,
+      "affix_spans_total": 194,
+      "annotated_words": 106
+    },
+    "GPT-2": {
+      "vocab_size": 50257,
+      "total_tokens": 62242,
+      "tokens_per_whitespace_word": 3.4181997913119884,
+      "unicode_chars_per_token": 2.3990874329231064,
+      "roundtrip_mismatches": 0,
+      "affix_spans_matched": 57,
+      "affix_spans_total": 194,
+      "annotated_words": 106
+    },
+    "Qwen2.5": {
+      "vocab_size": 151665,
+      "total_tokens": 59272,
+      "tokens_per_whitespace_word": 3.2550936350156516,
+      "unicode_chars_per_token": 2.519300850317182,
+      "roundtrip_mismatches": 0,
+      "affix_spans_matched": 59,
+      "affix_spans_total": 194,
+      "annotated_words": 106
+    }
+  }
+}

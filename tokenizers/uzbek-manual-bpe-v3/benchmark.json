@@ -1,0 +1,278 @@
+{
+  "experiment_name": "exp074_uz_three_orthographies_final",
+  "variant_bpe_sha256": {
+    "v2": "581f55dbda671077e6e91cea573cb96ab860c7c7336035fbbb7a37c541056b8d",
+    "spaces": "7a3d6c0fbb523423ff782c06f2eadaac3c5833e2d7e9bae13630f2a2fdec39f8",
+    "spaces_reform": "48ac4cc6681cbebd8d8a21bf5a49825495001c2b4f5ff45a8ef04dbf74702ba5",
+    "spaces_lexicon": "f464a3cba5fda0b781af08a5108196848fb381b7c8c88223936a84c5798fc80f",
+    "v3": "00bd5b4e8fb7a142328a96491829ad131c9acec2e5aab860aad2d3e06b5a8fd2"
+  },
+  "variants": {
+    "v2": {
+      "vocab_size": 10167,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 76997,
+          "tokens_per_word": 4.2285133725081,
+          "standalone_spaces": 17197,
+          "roundtrip_mismatches": 0
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 90284,
+          "tokens_per_word": 4.9582074798176725,
+          "standalone_spaces": 17197,
+          "roundtrip_mismatches": 0
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 106686,
+          "tokens_per_word": 4.225355459622163,
+          "standalone_spaces": 24249,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 2782,
+        "annotated_boundaries": 3288
+      }
+    },
+    "spaces": {
+      "vocab_size": 13098,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 61009,
+          "tokens_per_word": 3.3504860233950247,
+          "standalone_spaces": 1209,
+          "roundtrip_mismatches": 0
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 75191,
+          "tokens_per_word": 4.129331649184469,
+          "standalone_spaces": 2104,
+          "roundtrip_mismatches": 0
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 84923,
+          "tokens_per_word": 3.3634203334785537,
+          "standalone_spaces": 2486,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 2782,
+        "annotated_boundaries": 3288
+      }
+    },
+    "spaces_reform": {
+      "vocab_size": 14275,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 61009,
+          "tokens_per_word": 3.3504860233950247,
+          "standalone_spaces": 1209,
+          "roundtrip_mismatches": 0
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 60729,
+          "tokens_per_word": 3.3351090120270195,
+          "standalone_spaces": 921,
+          "roundtrip_mismatches": 0
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 84923,
+          "tokens_per_word": 3.3634203334785537,
+          "standalone_spaces": 2486,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 2782,
+        "annotated_boundaries": 3288
+      }
+    },
+    "spaces_lexicon": {
+      "vocab_size": 34923,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 51596,
+          "tokens_per_word": 2.833543851941348,
+          "standalone_spaces": 1605,
+          "roundtrip_mismatches": 0
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 66799,
+          "tokens_per_word": 3.668460651326267,
+          "standalone_spaces": 2558,
+          "roundtrip_mismatches": 0
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 74121,
+          "tokens_per_word": 2.93560140995683,
+          "standalone_spaces": 3332,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 2671,
+        "annotated_boundaries": 3288
+      }
+    },
+    "v3": {
+      "vocab_size": 38195,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 51560,
+          "tokens_per_word": 2.8315668076226044,
+          "standalone_spaces": 1612,
+          "roundtrip_mismatches": 0
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 51340,
+          "tokens_per_word": 2.819484870119172,
+          "standalone_spaces": 1389,
+          "roundtrip_mismatches": 0
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 74121,
+          "tokens_per_word": 2.93560140995683,
+          "standalone_spaces": 3332,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 2671,
+        "annotated_boundaries": 3288
+      }
+    }
+  },
+  "baselines": {
+    "IslombekT 32K": {
+      "vocab_size": 32040,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 29942,
+          "tokens_per_word": 1.6443516942171454,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 870
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 30832,
+          "tokens_per_word": 1.6932286232083036,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 192
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 45475,
+          "tokens_per_word": 1.8010614281753732,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 1363,
+        "annotated_boundaries": 3288
+      }
+    },
+    "IslombekT 64K": {
+      "vocab_size": 64040,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 27139,
+          "tokens_per_word": 1.4904168268438684,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 870
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 27769,
+          "tokens_per_word": 1.5250151024218792,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 192
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 40575,
+          "tokens_per_word": 1.6069943364093628,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 1322,
+        "annotated_boundaries": 3288
+      }
+    },
+    "Qwen2.5": {
+      "vocab_size": 151665,
+      "text": {
+        "latin": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 59272,
+          "tokens_per_word": 3.2550936350156516,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 0
+        },
+        "reformed_parallel": {
+          "lines": 1012,
+          "words": 18209,
+          "tokens": 57494,
+          "tokens_per_word": 3.1574496128288208,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 0
+        },
+        "cyrillic": {
+          "lines": 1000,
+          "words": 25249,
+          "tokens": 107813,
+          "tokens_per_word": 4.269990890728345,
+          "standalone_spaces": 0,
+          "roundtrip_mismatches": 0
+        }
+      },
+      "external_latin_stem_ending_boundary": {
+        "matches": 1321,
+        "annotated_boundaries": 3288
+      }
+    }
+  }
+}

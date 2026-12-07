@@ -1,0 +1,1043 @@
+{
+  "experiment_name": "exp090_uz_manual_stem_expansion_frequency",
+  "dataset_revision": "69767c13e8b22eba7ac23ce1e99bb72a6e048cf0",
+  "frequency_word_types": 150000,
+  "new_lexical_stems": 176,
+  "published_ids_preserved": 41552,
+  "published_merges_preserved": true,
+  "observed_new_stems": [
+    "abdulla",
+    "adliya",
+    "agent",
+    "ahvol",
+    "aks",
+    "aksiya",
+    "alisher",
+    "amerika",
+    "andijon",
+    "angla",
+    "apellyatsiya",
+    "aql",
+    "asbob",
+    "avgust",
+    "bag'ishla",
+    "ball",
+    "biznes",
+    "bob",
+    "bobur",
+    "bosim",
+    "bosqich",
+    "buxgalteriya",
+    "buxoro",
+    "buyruq",
+    "chora",
+    "dalolat",
+    "demokratik",
+    "din",
+    "diqqat",
+    "dissertatsiya",
+    "dollar",
+    "dolzarb",
+    "egalla",
+    "ehtimol",
+    "eksport",
+    "energiya",
+    "falsafa",
+    "firma",
+    "fond",
+    "formula",
+    "g'arb",
+    "germaniya",
+    "gorizontal",
+    "hajm",
+    "hayron",
+    "hindiston",
+    "hurmat",
+    "idora",
+    "ijara",
+    "imom",
+    "individual",
+    "innovatsion",
+    "iqtisodiyot",
+    "istiqomat",
+    "ixtisos",
+    "ixtiyor",
+    "jalb",
+    "jang",
+    "janub",
+    "kadastr",
+    "kapital",
+    "keskin",
+    "koeffitsiyent",
+    "kolxoz",
+    "kompaniya",
+    "kotib",
+    "laboratoriya",
+    "madaniyat",
+    "magnit",
+    "mahbus",
+    "mahrum",
+    "majburiyat",
+    "majlis",
+    "maksimal",
+    "mansub",
+    "mas'ul",
+    "mazmun",
+    "mexanizm",
+    "milliard",
+    "mineral",
+    "mos",
+    "muayyan",
+    "mudir",
+    "mudofaa",
+    "muhabbat",
+    "muhammad",
+    "muhofaza",
+    "muhtoj",
+    "mukammal",
+    "muloqot",
+    "munosib",
+    "muzokara",
+    "namangan",
+    "namoyish",
+    "naqd",
+    "nashr",
+    "nizom",
+    "nuqta",
+    "nur",
+    "obyekt",
+    "organ",
+    "ortiq",
+    "oson",
+    "oziq",
+    "palata",
+    "parallel",
+    "pochta",
+    "professor",
+    "prokuratura",
+    "qat'iy",
+    "qayd",
+    "qiymat",
+    "qo'qon",
+    "qozog'iston",
+    "rayon",
+    "realizatsiya",
+    "rekonstruksiya",
+    "resurs",
+    "rioya",
+    "rol",
+    "ruxsat",
+    "safar",
+    "samarqand",
+    "sanitariya",
+    "sazovor",
+    "shavkat",
+    "shikoyat",
+    "shirkat",
+    "so'ra",
+    "sobiq",
+    "sof",
+    "sovet",
+    "standart",
+    "statistika",
+    "sug'urta",
+    "surxondaryo",
+    "tabiat",
+    "tadqiq",
+    "tanlov",
+    "taqdir",
+    "tarjima",
+    "tark",
+    "tarqa",
+    "tatbiq",
+    "tayanch",
+    "temur",
+    "tergov",
+    "termiz",
+    "texnik",
+    "tibbiyot",
+    "tonna",
+    "tovar",
+    "transport",
+    "ukraina",
+    "ulug'bek",
+    "undir",
+    "urganch",
+    "ust",
+    "ustuvor",
+    "uyush",
+    "uyushma",
+    "vafot",
+    "vakil",
+    "varaq",
+    "varaqa",
+    "variant",
+    "xarid",
+    "xitoy",
+    "xos",
+    "xursand",
+    "yagona",
+    "yakka",
+    "yevropa",
+    "yig'in",
+    "yolg'iz",
+    "ziyod"
+  ],
+  "stem_occurrence_examples": [
+    [
+      "ust",
+      3843812
+    ],
+    [
+      "organ",
+      3646424
+    ],
+    [
+      "chora",
+      3262285
+    ],
+    [
+      "so'ra",
+      3062781
+    ],
+    [
+      "sovet",
+      2762867
+    ],
+    [
+      "bosqich",
+      2732476
+    ],
+    [
+      "xos",
+      2682242
+    ],
+    [
+      "qiymat",
+      2666158
+    ],
+    [
+      "undir",
+      2622910
+    ],
+    [
+      "vakil",
+      2610008
+    ],
+    [
+      "ortiq",
+      2549913
+    ],
+    [
+      "majlis",
+      2284649
+    ],
+    [
+      "madaniyat",
+      2283874
+    ],
+    [
+      "hajm",
+      2198053
+    ],
+    [
+      "obyekt",
+      2173763
+    ],
+    [
+      "mazmun",
+      2031900
+    ],
+    [
+      "qayd",
+      1975829
+    ],
+    [
+      "rayon",
+      1968883
+    ],
+    [
+      "majburiyat",
+      1926521
+    ],
+    [
+      "firma",
+      1871835
+    ],
+    [
+      "mos",
+      1866240
+    ],
+    [
+      "texnik",
+      1818202
+    ],
+    [
+      "aks",
+      1809110
+    ],
+    [
+      "iqtisodiyot",
+      1791551
+    ],
+    [
+      "din",
+      1789642
+    ],
+    [
+      "tovar",
+      1743675
+    ],
+    [
+      "tabiat",
+      1713718
+    ],
+    [
+      "kompaniya",
+      1699658
+    ],
+    [
+      "egalla",
+      1681505
+    ],
+    [
+      "nuqta",
+      1673239
+    ]
+  ],
+  "paired_corpus_measurement": {
+    "published_42k": {
+      "latin": {
+        "isolated": {
+          "word_types": 2247,
+          "occurrences": 80474924,
+          "occurrence_tokens": 284028361,
+          "whole_stem_occurrences": 559584,
+          "inflected_occurrences": 40176129,
+          "boundary_occurrences": 26332440
+        },
+        "after_space": {
+          "word_types": 2247,
+          "occurrences": 80474924,
+          "occurrence_tokens": 295150238,
+          "whole_stem_occurrences": 559584,
+          "inflected_occurrences": 40176129,
+          "boundary_occurrences": 26332440
+        }
+      },
+      "cyrillic": {
+        "isolated": {
+          "word_types": 2489,
+          "occurrences": 107353597,
+          "occurrence_tokens": 375030085,
+          "whole_stem_occurrences": 2402347,
+          "inflected_occurrences": 56020231,
+          "boundary_occurrences": 38791063
+        },
+        "after_space": {
+          "word_types": 2489,
+          "occurrences": 107353597,
+          "occurrence_tokens": 390690529,
+          "whole_stem_occurrences": 2402347,
+          "inflected_occurrences": 56020231,
+          "boundary_occurrences": 38791063
+        }
+      }
+    },
+    "expanded": {
+      "latin": {
+        "isolated": {
+          "word_types": 2247,
+          "occurrences": 80474924,
+          "occurrence_tokens": 143134078,
+          "whole_stem_occurrences": 80120541,
+          "inflected_occurrences": 40176129,
+          "boundary_occurrences": 40176129
+        },
+        "after_space": {
+          "word_types": 2247,
+          "occurrences": 80474924,
+          "occurrence_tokens": 143225428,
+          "whole_stem_occurrences": 80120541,
+          "inflected_occurrences": 40176129,
+          "boundary_occurrences": 40176129
+        }
+      },
+      "cyrillic": {
+        "isolated": {
+          "word_types": 2489,
+          "occurrences": 107353597,
+          "occurrence_tokens": 199125434,
+          "whole_stem_occurrences": 103890839,
+          "inflected_occurrences": 56020231,
+          "boundary_occurrences": 56020231
+        },
+        "after_space": {
+          "word_types": 2489,
+          "occurrences": 107353597,
+          "occurrence_tokens": 200236163,
+          "whole_stem_occurrences": 103890839,
+          "inflected_occurrences": 56020231,
+          "boundary_occurrences": 56020231
+        }
+      }
+    }
+  },
+  "manual_audit": {
+    "published_42k": {
+      "exact": 17,
+      "total": 23,
+      "rows": [
+        {
+          "form": "хўжаликларида",
+          "expected": [
+            "хўжалик",
+            "лар",
+            "и",
+            "да"
+          ],
+          "tokens": [
+            "хўжалик",
+            "лар",
+            "и",
+            "да"
+          ]
+        },
+        {
+          "form": "сирларининг",
+          "expected": [
+            "сир",
+            "лар",
+            "и",
+            "нинг"
+          ],
+          "tokens": [
+            "сир",
+            "лар",
+            "и",
+            "нинг"
+          ]
+        },
+        {
+          "form": "qiziquvchilarga",
+          "expected": [
+            "qiziq",
+            "uvchi",
+            "lar",
+            "ga"
+          ],
+          "tokens": [
+            "qiziq",
+            "uvchi",
+            "lar",
+            "ga"
+          ]
+        },
+        {
+          "form": "молиявий",
+          "expected": [
+            "молия",
+            "вий"
+          ],
+          "tokens": [
+            "молия",
+            "вий"
+          ]
+        },
+        {
+          "form": "кўрсаткичларига",
+          "expected": [
+            "кўрсаткич",
+            "лар",
+            "и",
+            "га"
+          ],
+          "tokens": [
+            "кўрсаткич",
+            "лар",
+            "и",
+            "га"
+          ]
+        },
+        {
+          "form": "мамлакатимиздаги",
+          "expected": [
+            "мамлакат",
+            "имиз",
+            "да",
+            "ги"
+          ],
+          "tokens": [
+            "мамлакат",
+            "имиз",
+            "да",
+            "ги"
+          ]
+        },
+        {
+          "form": "ўтказмайдиган",
+          "expected": [
+            "ўт",
+            "каз",
+            "ма",
+            "йдиган"
+          ],
+          "tokens": [
+            "ўт",
+            "каз",
+            "ма",
+            "йдиган"
+          ]
+        },
+        {
+          "form": "bogʻliqligi",
+          "expected": [
+            "bogʻliq",
+            "lig",
+            "i"
+          ],
+          "tokens": [
+            "bogʻliq",
+            "lig",
+            "i"
+          ]
+        },
+        {
+          "form": "qulayliklar",
+          "expected": [
+            "qulay",
+            "lik",
+            "lar"
+          ],
+          "tokens": [
+            "qulay",
+            "lik",
+            "lar"
+          ]
+        },
+        {
+          "form": "shahri",
+          "expected": [
+            "shahr",
+            "i"
+          ],
+          "tokens": [
+            "shahr",
+            "i"
+          ]
+        },
+        {
+          "form": "vakili",
+          "expected": [
+            "vakil",
+            "i"
+          ],
+          "tokens": [
+            "va",
+            "k",
+            "ili"
+          ]
+        },
+        {
+          "form": "oʻtkaziladigan",
+          "expected": [
+            "oʻt",
+            "kaz",
+            "il",
+            "adigan"
+          ],
+          "tokens": [
+            "oʻt",
+            "kaz",
+            "il",
+            "adigan"
+          ]
+        },
+        {
+          "form": "yoʻnalishlarida",
+          "expected": [
+            "yoʻnal",
+            "ish",
+            "lar",
+            "i",
+            "da"
+          ],
+          "tokens": [
+            "yoʻnal",
+            "ish",
+            "lar",
+            "i",
+            "da"
+          ]
+        },
+        {
+          "form": "muzokaralari",
+          "expected": [
+            "muzokara",
+            "lar",
+            "i"
+          ],
+          "tokens": [
+            "mu",
+            "zo",
+            "kara",
+            "lar",
+            "i"
+          ]
+        },
+        {
+          "form": "прокуратурасида",
+          "expected": [
+            "прокуратура",
+            "си",
+            "да"
+          ],
+          "tokens": [
+            "про",
+            "кура",
+            "тур",
+            "а",
+            "си",
+            "да"
+          ]
+        },
+        {
+          "form": "vazirligining",
+          "expected": [
+            "vazir",
+            "lig",
+            "i",
+            "ning"
+          ],
+          "tokens": [
+            "vazir",
+            "lig",
+            "i",
+            "ning"
+          ]
+        },
+        {
+          "form": "kiritish",
+          "expected": [
+            "kir",
+            "it",
+            "ish"
+          ],
+          "tokens": [
+            "kir",
+            "it",
+            "ish"
+          ]
+        },
+        {
+          "form": "механизмларга",
+          "expected": [
+            "механизм",
+            "лар",
+            "га"
+          ],
+          "tokens": [
+            "меха",
+            "ни",
+            "з",
+            "м",
+            "лар",
+            "га"
+          ]
+        },
+        {
+          "form": "ўғлимиз",
+          "expected": [
+            "ўғл",
+            "имиз"
+          ],
+          "tokens": [
+            "ўғл",
+            "имиз"
+          ]
+        },
+        {
+          "form": "такомиллаштириш",
+          "expected": [
+            "такомил",
+            "лаш",
+            "тир",
+            "иш"
+          ],
+          "tokens": [
+            "такомил",
+            "лаш",
+            "тир",
+            "иш"
+          ]
+        },
+        {
+          "form": "маълумотлардан",
+          "expected": [
+            "маълумот",
+            "лар",
+            "дан"
+          ],
+          "tokens": [
+            "маълумот",
+            "лар",
+            "дан"
+          ]
+        },
+        {
+          "form": "эҳтимолидан",
+          "expected": [
+            "эҳтимол",
+            "и",
+            "дан"
+          ],
+          "tokens": [
+            "эҳти",
+            "моли",
+            "дан"
+          ]
+        },
+        {
+          "form": "лабораторияларида",
+          "expected": [
+            "лаборатория",
+            "лар",
+            "и",
+            "да"
+          ],
+          "tokens": [
+            "ла",
+            "бора",
+            "тор",
+            "и",
+            "я",
+            "лар",
+            "и",
+            "да"
+          ]
+        }
+      ]
+    },
+    "expanded": {
+      "exact": 23,
+      "total": 23,
+      "rows": [
+        {
+          "form": "хўжаликларида",
+          "expected": [
+            "хўжалик",
+            "лар",
+            "и",
+            "да"
+          ],
+          "tokens": [
+            "хўжалик",
+            "лар",
+            "и",
+            "да"
+          ]
+        },
+        {
+          "form": "сирларининг",
+          "expected": [
+            "сир",
+            "лар",
+            "и",
+            "нинг"
+          ],
+          "tokens": [
+            "сир",
+            "лар",
+            "и",
+            "нинг"
+          ]
+        },
+        {
+          "form": "qiziquvchilarga",
+          "expected": [
+            "qiziq",
+            "uvchi",
+            "lar",
+            "ga"
+          ],
+          "tokens": [
+            "qiziq",
+            "uvchi",
+            "lar",
+            "ga"
+          ]
+        },
+        {
+          "form": "молиявий",
+          "expected": [
+            "молия",
+            "вий"
+          ],
+          "tokens": [
+            "молия",
+            "вий"
+          ]
+        },
+        {
+          "form": "кўрсаткичларига",
+          "expected": [
+            "кўрсаткич",
+            "лар",
+            "и",
+            "га"
+          ],
+          "tokens": [
+            "кўрсаткич",
+            "лар",
+            "и",
+            "га"
+          ]
+        },
+        {
+          "form": "мамлакатимиздаги",
+          "expected": [
+            "мамлакат",
+            "имиз",
+            "да",
+            "ги"
+          ],
+          "tokens": [
+            "мамлакат",
+            "имиз",
+            "да",
+            "ги"
+          ]
+        },
+        {
+          "form": "ўтказмайдиган",
+          "expected": [
+            "ўт",
+            "каз",
+            "ма",
+            "йдиган"
+          ],
+          "tokens": [
+            "ўт",
+            "каз",
+            "ма",
+            "йдиган"
+          ]
+        },
+        {
+          "form": "bogʻliqligi",
+          "expected": [
+            "bogʻliq",
+            "lig",
+            "i"
+          ],
+          "tokens": [
+            "bogʻliq",
+            "lig",
+            "i"
+          ]
+        },
+        {
+          "form": "qulayliklar",
+          "expected": [
+            "qulay",
+            "lik",
+            "lar"
+          ],
+          "tokens": [
+            "qulay",
+            "lik",
+            "lar"
+          ]
+        },
+        {
+          "form": "shahri",
+          "expected": [
+            "shahr",
+            "i"
+          ],
+          "tokens": [
+            "shahr",
+            "i"
+          ]
+        },
+        {
+          "form": "vakili",
+          "expected": [
+            "vakil",
+            "i"
+          ],
+          "tokens": [
+            "vakil",
+            "i"
+          ]
+        },
+        {
+          "form": "oʻtkaziladigan",
+          "expected": [
+            "oʻt",
+            "kaz",
+            "il",
+            "adigan"
+          ],
+          "tokens": [
+            "oʻt",
+            "kaz",
+            "il",
+            "adigan"
+          ]
+        },
+        {
+          "form": "yoʻnalishlarida",
+          "expected": [
+            "yoʻnal",
+            "ish",
+            "lar",
+            "i",
+            "da"
+          ],
+          "tokens": [
+            "yoʻnal",
+            "ish",
+            "lar",
+            "i",
+            "da"
+          ]
+        },
+        {
+          "form": "muzokaralari",
+          "expected": [
+            "muzokara",
+            "lar",
+            "i"
+          ],
+          "tokens": [
+            "muzokara",
+            "lar",
+            "i"
+          ]
+        },
+        {
+          "form": "прокуратурасида",
+          "expected": [
+            "прокуратура",
+            "си",
+            "да"
+          ],
+          "tokens": [
+            "прокуратура",
+            "си",
+            "да"
+          ]
+        },
+        {
+          "form": "vazirligining",
+          "expected": [
+            "vazir",
+            "lig",
+            "i",
+            "ning"
+          ],
+          "tokens": [
+            "vazir",
+            "lig",
+            "i",
+            "ning"
+          ]
+        },
+        {
+          "form": "kiritish",
+          "expected": [
+            "kir",
+            "it",
+            "ish"
+          ],
+          "tokens": [
+            "kir",
+            "it",
+            "ish"
+          ]
+        },
+        {
+          "form": "механизмларга",
+          "expected": [
+            "механизм",
+            "лар",
+            "га"
+          ],
+          "tokens": [
+            "механизм",
+            "лар",
+            "га"
+          ]
+        },
+        {
+          "form": "ўғлимиз",
+          "expected": [
+            "ўғл",
+            "имиз"
+          ],
+          "tokens": [
+            "ўғл",
+            "имиз"
+          ]
+        },
+        {
+          "form": "такомиллаштириш",
+          "expected": [
+            "такомил",
+            "лаш",
+            "тир",
+            "иш"
+          ],
+          "tokens": [
+            "такомил",
+            "лаш",
+            "тир",
+            "иш"
+          ]
+        },
+        {
+          "form": "маълумотлардан",
+          "expected": [
+            "маълумот",
+            "лар",
+            "дан"
+          ],
+          "tokens": [
+            "маълумот",
+            "лар",
+            "дан"
+          ]
+        },
+        {
+          "form": "эҳтимолидан",
+          "expected": [
+            "эҳтимол",
+            "и",
+            "дан"
+          ],
+          "tokens": [
+            "эҳтимол",
+            "и",
+            "дан"
+          ]
+        },
+        {
+          "form": "лабораторияларида",
+          "expected": [
+            "лаборатория",
+            "лар",
+            "и",
+            "да"
+          ],
+          "tokens": [
+            "лаборатория",
+            "лар",
+            "и",
+            "да"
+          ]
+        }
+      ]
+    }
+  }
+}

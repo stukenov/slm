@@ -1,0 +1,31 @@
+experiment_name: exp074_uz_three_orthographies_final
+paired_latin:
+  url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
+  member: ./flores200_dataset/devtest/uzn_Latn.devtest
+  sha256: 722b6d0cf62bbdd4b2ec2bd39721bff0d2021e948a2753a46b4af31ad9116beb
+cyrillic:
+  repo: Digitaluz/uzbek-language-corpus
+  revision: 69767c13e8b22eba7ac23ce1e99bb72a6e048cf0
+  filename: data/train-00005-of-00136.parquet
+  rows: 1000
+  min_words: 8
+  max_chars: 400
+external_boundary:
+  url: https://raw.githubusercontent.com/UlugbekSalaev/uznlp_datasets/8ca6c9aa1b28888ce9bda33d2c2d74ebd56874a1/dataset.txt
+  sha256: 3a3c6f82e8022b1bb3e25b6724d6288ea38d404de5a813a4e56e5d51b62623b1
+variants:
+  v2: []
+  spaces: [leading_space]
+  spaces_reform: [leading_space, reformed_latin]
+  spaces_lexicon: [leading_space, lexicon_extension]
+  v3: [leading_space, reformed_latin, lexicon_extension]
+baselines:
+  IslombekT 32K:
+    repo: IslombekT/uzbek-bpe-v2-32k
+    revision: 945bf5be76881ad7ba2f1ab3ec6fd9e889bd8b29
+  IslombekT 64K:
+    repo: IslombekT/uzbek-bpe-v2-64k
+    revision: 492b4f4e08379d6049939cc85f9679c4c20a4c49
+  Qwen2.5:
+    repo: Qwen/Qwen2.5-0.5B
+    revision: 060db6499f32faf8b98477b0a26969ef7d8b9987

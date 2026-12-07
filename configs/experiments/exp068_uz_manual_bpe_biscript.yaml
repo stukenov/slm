@@ -1,0 +1,6 @@
+experiment_name: exp068_uz_manual_bpe_biscript
+grammar: ../../tokenizers/uzbek-manual-bpe-v2/grammar.yaml
+output_dir: ../../tokenizers/uzbek-manual-bpe-v2
+evaluations:
+  latin: ../../eval/tokenizers/uzbek_manual_v1.yaml
+  cyrillic: ../../eval/tokenizers/uzbek_manual_cyrillic_v2.yaml

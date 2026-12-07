@@ -1,0 +1,15 @@
+experiment_name: exp076_uz_digitaluz_full_frequency
+dataset:
+  dataset_id: Digitaluz/uzbek-language-corpus
+  dataset_revision: 69767c13e8b22eba7ac23ce1e99bb72a6e048cf0
+  shards: 136
+  bytes: 16194835392
+  expected_rows: 5637052
+scan:
+  batch_rows: 256
+  max_word_chars: 96
+  candidate_min_per_shard: 16
+  approved_word_types: 150000
+farm:
+  hosts: [qa-r2, qa-r3, qa-r5, qa-r6]
+  workers_per_host: 2

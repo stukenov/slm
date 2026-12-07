@@ -1,0 +1,12 @@
+experiment_name: exp094_uz_expanded_stems_release_roundtrip
+dataset:
+  name: Digitaluz/uzbek-language-corpus
+  revision: 69767c13e8b22eba7ac23ce1e99bb72a6e048cf0
+sampling:
+  seed: 20261207
+  shard_count: 4
+  sentences_per_shard: 25
+  row_pool_per_shard: 256
+  min_chars: 45
+  max_chars: 185
+  min_words: 6

@@ -1,0 +1,132 @@
+{
+  "experiment_name": "exp069_uz_biscript_benchmark",
+  "latin": {
+    "data": {
+      "name": "FLORES-200 Northern Uzbek, devtest",
+      "url": "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
+      "member": "./flores200_dataset/devtest/uzn_Latn.devtest",
+      "sha256": "722b6d0cf62bbdd4b2ec2bd39721bff0d2021e948a2753a46b4af31ad9116beb"
+    },
+    "sentences": 1012,
+    "whitespace_words": 18209,
+    "sample_sha256": "50450045a89b0171fd4e9913da52b43ddbb8c9174340e6a78f569fd86a5a0945",
+    "results": {
+      "SozUZ Manual v2": {
+        "vocab_size": 10167,
+        "total_tokens": 76997,
+        "tokens_per_whitespace_word": 4.2285133725081,
+        "unicode_chars_per_token": 1.9393482862968687,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 194,
+        "affix_spans_total": 194,
+        "annotated_words": 106
+      },
+      "Uzbek BPE 50K (EXP-065)": {
+        "vocab_size": 50257,
+        "total_tokens": 35013,
+        "tokens_per_whitespace_word": 1.9228403536712615,
+        "unicode_chars_per_token": 4.264815925513381,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 44,
+        "affix_spans_total": 194,
+        "annotated_words": 106
+      },
+      "Uzbek BPE 32K": {
+        "vocab_size": 32040,
+        "total_tokens": 29942,
+        "tokens_per_whitespace_word": 1.6443516942171454,
+        "unicode_chars_per_token": 4.987108409591878,
+        "roundtrip_mismatches": 870,
+        "affix_spans_matched": 37,
+        "affix_spans_total": 194,
+        "annotated_words": 106
+      },
+      "GPT-2": {
+        "vocab_size": 50257,
+        "total_tokens": 62242,
+        "tokens_per_whitespace_word": 3.4181997913119884,
+        "unicode_chars_per_token": 2.3990874329231064,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 57,
+        "affix_spans_total": 194,
+        "annotated_words": 106
+      },
+      "Qwen2.5": {
+        "vocab_size": 151665,
+        "total_tokens": 59272,
+        "tokens_per_whitespace_word": 3.2550936350156516,
+        "unicode_chars_per_token": 2.519300850317182,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 59,
+        "affix_spans_total": 194,
+        "annotated_words": 106
+      }
+    }
+  },
+  "cyrillic": {
+    "data": {
+      "name": "Digitaluz Cyrillic, fixed sample of shard 5",
+      "repo": "Digitaluz/uzbek-language-corpus",
+      "revision": "69767c13e8b22eba7ac23ce1e99bb72a6e048cf0",
+      "filename": "data/train-00005-of-00136.parquet",
+      "rows": 1000,
+      "min_words": 8,
+      "max_chars": 400
+    },
+    "sentences": 1000,
+    "whitespace_words": 25249,
+    "sample_sha256": "0c7c4ad2f986babc26b9b82e6e1882de38007aa1187184c4a3b67e17d3a22985",
+    "results": {
+      "SozUZ Manual v2": {
+        "vocab_size": 10167,
+        "total_tokens": 106686,
+        "tokens_per_whitespace_word": 4.225355459622163,
+        "unicode_chars_per_token": 1.8253566541064432,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 194,
+        "affix_spans_total": 194,
+        "annotated_words": 110
+      },
+      "Uzbek BPE 50K (EXP-065)": {
+        "vocab_size": 50257,
+        "total_tokens": 39471,
+        "tokens_per_whitespace_word": 1.5632698324686125,
+        "unicode_chars_per_token": 4.933748828253655,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 49,
+        "affix_spans_total": 194,
+        "annotated_words": 110
+      },
+      "Uzbek BPE 32K": {
+        "vocab_size": 32040,
+        "total_tokens": 45475,
+        "tokens_per_whitespace_word": 1.8010614281753732,
+        "unicode_chars_per_token": 4.2823529411764705,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 64,
+        "affix_spans_total": 194,
+        "annotated_words": 110
+      },
+      "GPT-2": {
+        "vocab_size": 50257,
+        "total_tokens": 224025,
+        "tokens_per_whitespace_word": 8.872628618955206,
+        "unicode_chars_per_token": 0.8692779823680393,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 20,
+        "affix_spans_total": 194,
+        "annotated_words": 110
+      },
+      "Qwen2.5": {
+        "vocab_size": 151665,
+        "total_tokens": 107813,
+        "tokens_per_whitespace_word": 4.269990890728345,
+        "unicode_chars_per_token": 1.8062756810403198,
+        "roundtrip_mismatches": 0,
+        "affix_spans_matched": 54,
+        "affix_spans_total": 194,
+        "annotated_words": 110
+      }
+    }
+  }
+}

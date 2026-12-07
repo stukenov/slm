@@ -1,0 +1,10 @@
+experiment_name: exp079_uz_manual_frequency_prototype
+grammar: ../../tokenizers/uzbek-manual-bpe-digitaluz-priority/grammar.yaml
+output_dir: ../../tokenizers/uzbek-manual-bpe-digitaluz-priority
+evaluations:
+  latin: ../../eval/tokenizers/uzbek_manual_v1.yaml
+  cyrillic: ../../eval/tokenizers/uzbek_manual_cyrillic_v2.yaml
+  reform_and_spaces: ../../eval/tokenizers/uzbek_manual_reformed_v3.yaml
+  possessive_alternations: ../../eval/tokenizers/uzbek_manual_possessive_alternations.yaml
+  literal_specials: ../../eval/tokenizers/uzbek_manual_literal_specials.yaml
+  curated_word_boundaries: ../../eval/tokenizers/uzbek_manual_corpus_priorities.yaml

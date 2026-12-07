@@ -1,0 +1,7 @@
+segment: {}
+roundtrip: []
+literal_specials:
+  - "A<|endoftext|>B"
+  - "boshi <|startoftext|> oxiri"
+  - "китоб <|padding|> китоб"
+  - "<|startoftext|><|endoftext|><|padding|>"

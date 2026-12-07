@@ -1,0 +1,272 @@
+# Hand-curated for modern standard Uzbek in Latin script. Source index:
+# docs/references/uzbek/README.md
+graphemes: "sh ch ng o' g'"
+hyphen_particles: "chi a ya ku u yu da e ey yey"
+
+# Word lists are surface stems, not frequency lists. A word can have multiple uses.
+stems:
+  noun: >-
+    aka amaki anor arava ariza asar asl atama avlod ayol ayrim azob bahor baho
+    baliq barg bayram bel belgi bino bola bog' bozor bosh buloq burun butun
+    chiroq chelak chegara daraxt dars daftar dalil dala daryo davr davlat
+    dehqon dengiz deraza devor do'kon do'st dunyo ekin el eshik etak fan
+    farzand fasl fikr gap gazeta gilam gul guruh go'dak g'isht g'oya g'or hadya
+    hafta xalq xabar xat xizmat xona hujjat huquq hayot hayvon havo harf
+    hissa hovli hunar ilm ilon imlo imzo inson ish ism ishonch iz izoh
+    jahon jamoa jarayon javob jiyda joy juma kabel karam kasb kasal kasallik
+    kiyim kitob kalit ko'ylak ko'cha ko'prik ko'z ko'l kuch kun kurak laqab
+    lola lug'at mahalla maktab maktub mashina ma'no ma'lumot meva mehmon mehnat
+    metall millat mis misol mol muallim muammo musiqa muxbir nafas natija
+    navbat nazar nevara non nom nonushta nota odat odob og'iz ohang oila olam
+    olma olim ona opa orol osmon ota ot ovqat oyoq oy o'y o'yin oila o'quv
+    o'rik o'rmon o'rtoq o'yinchoq padar paxta palov peshona
+    pichoq piyola pul qalam qand qanot qarg'a qaror qator qish qishloq qilich
+    qirg'oq quloq qum qush qo'l qo'shiq qo'y qog'oz qoida qor qozon quti
+    quyosh qiz qovun quyruq rang reja saboq sabzavot sahifa sahro salom savol
+    savdo sabab shahar sham shamol shart she'r shifokor shisha shogird
+    shox shoir sinf singil soat soch soha stol suhbat suv surat so'z
+    tog' sovg'a tarix taklif ta'lim taom tan tandir taqvim tarbiya taroq
+    tashabbus taxta tepa temir terak til tish tok tosh tun tuz tom tomon
+    tovoq to'y tuproq turkum tuxum tut usta ustoz uy vodiy vatan vaqt voqea
+    yo'l yomg'ir yong'oq yoz yosh yuk yurak yuz yulduz yurt yutuq
+    zamon zehn zavod zina zamin ziyo zo'r o'zbek o'zbekiston uzum un quvvat zargar
+  adjective: >-
+    achchiq adolatli aqlli arzon baland baxtli befoyda boy bo'sh chiroyli
+    chuqur egri yaxshi katta kichik keng kerak ko'k kulrang ma'lum mayda
+    maydalik mashhur nozik oq oddiy ozod og'ir ochiq pishiq past qora qizil
+    quruq qalin qisqa qattiq sariq sekin shirin sirli sog' sovuq toza
+    tor to'liq to'g'ri uzun yaqin yomon yangi yengil yumshoq issiq eski
+  verb: >-
+    ayt ayla ajrat ata ber bil bit boq bor bos boshla bo'l buz chiq
+    buk chaqir chek cho'k chiz chop de ek eg er esla et ez ich ishla
+    izla ishon il xohla javra jila kel ket kes kech kechir kir kiy kul kut
+    kuy ko'r ko'ch ko'nik kuzat mahkamla ol och oq o'l o'yna o'qi o'rgan
+    o'rgat o's o'ch o'yla o't o'p o'ra og' og'ri os pish pishir qo'y qol
+    qara qarat qo'rq qidir qil qiz qizar qirq qoch qop quv qutqar
+    qayt qaytar qaz qoq salomla sana sayla saqla sev sez sot so'r so'zla suz
+    siq sin sina sig' sur soch sovi suy sol shosh tashla tabrikla
+    tanla tap tort top ter teg tep tik tingla tirish tila to'k to'xta
+    to'la tush tut tur tuz tugat tug' tushun ur uxla uyg'on uz
+    unut uch unda yasha yashir yasa yeng yet ye yig' yig'la yodla
+    yon yop yoz yoq yubor yur yuv zerik ko'rsat
+  demonstrative: "u bu shu o'sha"
+  personal: "men sen biz siz"
+  nominal_pronoun: "kim nima qaysi o'z hamma"
+  numeral: >-
+    bir ikki uch to'rt besh olti yetti sakkiz to'qqiz o'n yigirma
+    o'ttiz qirq ellik oltmish yetmish sakson to'qson yuz ming million
+  # Ona tili 6, p. 167: only 2–10, with final i dropped before -ov/-ala.
+  collective_numeral: "ikk uch to'rt besh olt yett sakkiz to'qqiz o'n"
+
+# Whole lexical entries take priority over possible affix analyses of the bare word.
+fixed: >-
+  ammo ana aslo axir aynan balki baribir ba'zan bilan biroq chunki darhol
+  demak doimo faqat garchi ham hamma hali hatto hech hozir ichra ilgari
+  ila uchun kabi boshqa yana kelin qachon qanday qayer qaysi qayda
+  nima nega nechun negaki nihoyat orada oldin keyin sari sayin tomon
+  tashqari toki to hozircha va yoki yoxud yo zero agar unday
+
+# Written surface segmentation, including deletion and stem alternation (LexUZ §§31, 33, 35).
+exceptions:
+  meni: "men i"
+  mening: "men ing"
+  meniki: "men iki"
+  seni: "sen i"
+  sening: "sen ing"
+  seniki: "sen iki"
+  metallar: "metal lar"
+  metallarni: "metal lar ni"
+  metallarimiz: "metal lar imiz"
+  qulog'i: "qulog' i"
+  yuragim: "yurag im"
+  oyog'ing: "oyog' ing"
+  singlim: "singl im"
+  og'zim: "og'z im"
+  burni: "burn i"
+  shahri: "shahr i"
+  parvoyim: "parvo y im"
+  obro'yi: "obro' yi"
+  o'tkazdi: "o't kaz di"
+  bolalarcha: "bola lar cha"
+  kechki: "kech ki"
+  bugungi: "bugun gi"
+  qishki: "qish ki"
+  oldingi: "oldin gi"
+  keyingi: "keyin gi"
+  unga: "u n ga"
+  ertalab: "erta lab"
+
+# Allomorph conditions apply to the immediately preceding written material.
+affixes:
+  plural: {any: lar}
+  possessive: {vowel: "m ng si miz ngiz", consonant: "im ing i imiz ingiz"}
+  case: {any: "ni ning da dan niki", k: ka, q: qa, other: ga}
+  limit: {k: kacha, q: qacha, other: gacha}
+  locative_attributive: {locative: gi}
+  demonstrative_link: {any: n}
+  linked_form: {any: "ga da dan day gacha cha im ing i imiz ingiz"}
+  noun_formation: {any: "chi lik chilik dosh kor dor bon boz xon zor garchilik xona noma"}
+  adjective_formation: {any: "li siz simon baxsh bop"}
+  diminutive: {any: "cha chak jon", k: kina, q: qina, other: gina}
+  comparative: {any: roq}
+  ordinal: {vowel: nchi, consonant: inchi}
+  numeral_count: {any: "tadan ta"}
+  numeral_collective: {any: "ovlon ov ala"}
+  noun_to_verb: {any: "la lan lash"}
+  negation: {any: ma}
+  short_tam: {any: "di sa"}
+  short_person: {any: "m ng k ngiz lar"}
+  long_tam: {any: "moqda moqchi"}
+  present_future: {vowel: y, consonant: a}
+  present: {any: "yap ayap"}
+  present_third: {any: ti}
+  present_future_third: {any: di}
+  long_person: {any: "man san miz siz lar"}
+  predicate: {any: "man san dir miz siz"}
+  participle:
+    vowel: "yotgan vchi ydigan"
+    consonant: "ayotgan uvchi adigan"
+    k: kan
+    q: qan
+    other: gan
+  habitual: {vowel: r, consonant: ar}
+  habitual_negative: {any: s}
+  negative_verbal_noun: {any: maslik}
+  verbal_noun: {any: moq, consonant: "ish uv", vowel: "sh v"}
+  converb: {any: "may masdan", vowel: b, consonant: ib, k: "kach kuncha kani kudek", q: "qach quncha qani qudek", other: "gach guncha gani gudek"}
+  reportative: {any: di}
+  imperative: {any: "sin ing iz ingiz", vowel: "y ylik ng ngiz", consonant: "ay aylik", k: kin, q: qin, other: gin}
+  voice: {tir: tir, vowel: "t l n sh", consonant: "il in ish", dir: dir}
+  question: {any: mi}
+
+# Each row consumes the whole stem remainder. ! requires the slot.
+# Rows are ordered by precedence in context-free ambiguities.
+patterns:
+  noun:
+    - "noun_formation adjective_formation diminutive plural possessive case locative_attributive predicate question"
+    - "noun_formation diminutive plural possessive limit! question"
+    - "noun_to_verb! voice negation short_tam! short_person question"
+    - "noun_to_verb! voice negation present! present_third! plural question"
+    - "noun_to_verb! voice negation present! long_person! question"
+    - "noun_to_verb! voice negation present_future! present_future_third! plural question"
+    - "noun_to_verb! voice negation present_future! long_person! question"
+    - "noun_to_verb! voice negation long_tam! long_person question"
+    - "noun_to_verb! voice negation participle! plural possessive case question"
+    - "noun_to_verb! voice negation verbal_noun! possessive case question"
+    - "noun_to_verb! question"
+  adjective:
+    - "diminutive comparative plural possessive case predicate question"
+    - "noun_formation! plural possessive case question"
+    - "noun_to_verb! voice negation short_tam! short_person question"
+    - "noun_to_verb! voice negation participle! plural possessive case question"
+  verb:
+    - "voice voice negation short_tam! short_person question"
+    - "voice voice negation present! present_third! plural question"
+    - "voice voice negation present! long_person! question"
+    - "voice voice negation present_future! present_future_third! plural question"
+    - "voice voice negation present_future! long_person! question"
+    - "voice voice negation long_tam! long_person question"
+    - "voice voice negation participle! plural possessive case locative_attributive predicate question"
+    - "voice voice negative_verbal_noun! plural possessive case question"
+    - "voice voice negation verbal_noun! plural possessive case locative_attributive predicate question"
+    - "voice voice negation habitual! long_person question"
+    - "voice voice negation! habitual_negative! long_person question"
+    - "voice voice negation converb! reportative! plural question"
+    - "voice voice negation converb! long_person question"
+    - "voice voice negation imperative! plural question"
+    - "voice voice negation! question"
+    - "voice! voice question"
+  demonstrative:
+    - "demonstrative_link! linked_form! locative_attributive question"
+    - "plural! possessive case question"
+    - "case! question"
+    - "question!"
+  personal:
+    - "plural case predicate question"
+  nominal_pronoun:
+    - "plural possessive case question"
+  numeral:
+    - "ordinal plural possessive case question"
+    - "numeral_count! plural possessive case question"
+  collective_numeral:
+    - "numeral_collective! plural possessive case question"
+  unlisted_nominal:
+    - "plural! possessive! case locative_attributive question"
+    - "plural! case! locative_attributive question"
+
+# Cyrillic spellings share the authored Uzbek affix slots above. The lookup key
+# is internal only; indexing and decoding always use the original characters.
+# Sources: Peace Corps Uzbek (1992), introduction; UNGEGN WP11 (1996).
+cyrillic:
+  vowels: аеёиоуэюяў
+  letters:
+    а: a
+    б: b
+    в: v
+    г: g
+    д: d
+    е: e
+    ё: yo
+    ж: j
+    з: z
+    и: i
+    й: y
+    к: k
+    л: l
+    м: m
+    н: n
+    о: o
+    п: p
+    р: r
+    с: s
+    т: t
+    у: u
+    ф: f
+    х: x
+    ц: ts
+    ч: ch
+    ш: sh
+    щ: shch
+    ъ: "'"
+    ь: ""
+    э: e
+    ю: yu
+    я: ya
+    ў: "o'"
+    қ: q
+    ғ: "g'"
+    ҳ: h
+  # Loan spellings that do not follow the productive letter mapping.
+  noun_aliases:
+    альбом: albom
+    цирк: sirk
+    цемент: sement
+    конституция: konstitutsiya
+    объект: obyekt
+    сентябрь: sentabr
+    октябрь: oktabr
+    ноябрь: noyabr
+    декабрь: dekabr
+    январь: yanvar
+    февраль: fevral
+    апрель: aprel
+    июнь: iyun
+    июль: iyul
+    компьютер: kompyuter
+    санъат: "san'at"
+    суръат: "sur'at"
+    масъул: "mas'ul"
+    ҳукумат: hukumat
+    иқтисод: iqtisod
+    жамият: jamiyat
+    маърифат: "ma'rifat"
+  # Common independent forms and individual written units.
+  atoms: >-
+    ассалому алайкум салом мумкин керак эди экан эмас энг ҳар ҳеч ҳамда
+    орқали жуда шундай ҳозир фақат ҳукумат иқтисод халқаро
+    ў қ ғ ҳ нг ё ю я э ъ ь
+  exceptions:
+    объектга: "объект га"
+    сентябрда: "сентябр да"
+    октябрда: "октябр да"
+    сўнгги: "сўнг ги"

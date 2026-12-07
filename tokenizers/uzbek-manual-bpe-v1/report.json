@@ -1,0 +1,14 @@
+{
+  "vocab_size": 6216,
+  "merges": 5853,
+  "authored_stems": 525,
+  "affix_surfaces": 122,
+  "special_ids": {
+    "<|endoftext|>": 0,
+    "<|padding|>": 1,
+    "<|startoftext|>": 2
+  },
+  "segmentation_cases": 124,
+  "roundtrip_cases": 134,
+  "failures": []
+}
