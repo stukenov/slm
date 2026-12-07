@@ -1,0 +1,70 @@
+# ============================================================================
+# exp052: Gemma Kazakh Capability Benchmark
+# Task: evaluation (not training) — which Gemma is best at Kazakh
+# Families: Gemma 3, Gemma 4, TranslateGemma  (instruction-tuned -it)
+# Capabilities: understanding | writing | translation->kk | GEC
+# Plan: eval/gemma-kazakh-bench/PLAN.md   Output: TilQazyna/gemma-kk-leaderboard
+# Reproducible: fixed seed, greedy for MC/MT/GEC, logged sampling for writing.
+# ============================================================================
+experiment_name: exp052_gemma_kazakh_eval
+task: eval
+seed: 42
+
+# --- models under test ---
+models:
+  gemma3:
+    - google/gemma-3-1b-it
+    - google/gemma-3-4b-it
+    - google/gemma-3-12b-it
+    - google/gemma-3-27b-it
+    - google/gemma-3n-E2B-it
+    - google/gemma-3n-E4B-it
+  gemma4:
+    - google/gemma-4-E2B-it
+    - google/gemma-4-E4B-it
+    - google/gemma-4-12B-it
+    - google/gemma-4-26B-A4B-it
+    - google/gemma-4-31B-it
+  translategemma:        # translation task only
+    - google/translategemma-4b-it
+    - google/translategemma-12b-it
+    - google/translategemma-27b-it
+  reference:             # our model, placed on same axes
+    - TilQazyna/Til-Core-0.5B
+    - TilQazyna/Til-Core-0.5B-Instruct
+
+# --- tasks ---
+tasks:
+  understanding:
+    datasets: [kz-transformers/kazakh-dastur-mc, kz-transformers/kk-socio-cultural-bench-mc, kz-transformers/kaz-llm-lb]
+    method: loglik_mc          # argmax option log-likelihood
+    shots: [0, 5]
+    decode: greedy
+    metric: accuracy
+  writing:
+    dataset: eval/gemma-kazakh-bench/prompts_writing_kk.jsonl   # 100 KK prompts
+    method: generate
+    decode: {do_sample: true, temperature: 0.7, top_p: 0.9, seed: 42}
+    judge: [google/gemma-4-31B-it]
+    metric: [judge_score_1_5, off_target_rate, kk_ppl_til_core]
+  translation_to_kk:
+    datasets: [flores200_devtest_kk, fleurs_kk]   # dirs: en->kk, ru->kk
+    method: generate
+    decode: greedy
+    metric: [chrf2, bleu, comet]
+  gec:
+    dataset: stukenov/sozkz-corpus-gec-benchmark-kk-v1
+    method: generate
+    shots: 3
+    decode: greedy
+    metric: [errant_f0_5, gleu, exact_match]
+
+# --- serving / repro ---
+serving:
+  engine: vllm
+  dtype: bfloat16
+  tp_size: {le_12b: 1, ge_27b: 2}   # tensor-parallel for big models
+env_lock: REPRO_requirements.lock
+extra_pip: [vllm, lighteval, sacrebleu, unbabel-comet, errant]
+output_dir: outputs/exp052_gemma_kazakh_eval
+results: results/gemma_kk_leaderboard

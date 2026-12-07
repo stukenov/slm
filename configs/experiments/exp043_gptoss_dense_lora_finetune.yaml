@@ -1,0 +1,42 @@
+experiment:
+  name: exp043_gptoss_dense_lora_finetune
+  type: training
+  description: >
+    LoRA fine-tune best dense merge from exp041/042 on multilingual data.
+    Target: Kazakh, Russian, English, code.
+    Use 2×A10 for training.
+
+base_model:
+  source: best of exp041/exp042
+  params: 2.4B
+  precision: bf16
+
+training:
+  method: lora
+  lora_r: 64
+  lora_alpha: 128
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+  learning_rate: 2e-4
+  batch_size: 4
+  gradient_accumulation: 8
+  max_steps: 5000
+  warmup_steps: 200
+
+data:
+  mix:
+    kazakh: 0.35
+    russian: 0.25
+    english: 0.25
+    code: 0.15
+  sources:
+    - kaznet corpus
+    - oscar_kk
+    - slimpajama_en subset
+    - starcoder subset
+
+output:
+  hub_repo: stukenov/sozkz-core-gptoss-2b-mul-dense-ft-v1
+
+infrastructure:
+  server: kaznu
+  gpus: 2x A10

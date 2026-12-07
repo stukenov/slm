@@ -1,0 +1,64 @@
+# ============================================================================
+# exp054: RU / EN / Code / Math — сбор сырья до 55B чистых токенов
+# Тип: data_pipeline (не обучение). Планирующая запись.
+# Цель: ru 18B + en 15B + code 15B + math 7B = 55B чистых (после exp055).
+# Источник правды: docs/doctrine/national-foundation-1b.md
+# Выход: TilQazyna/Til-corpus-raw-mix-rucodemath-v1
+# Зависит от: — | Кормит: exp055 (clean+dedup)
+# Идёт параллельно exp053.
+# ============================================================================
+experiment_name: exp054_corpus_rucodemath_55b
+type: data_pipeline
+languages: [ru, en, code, math]
+output_dataset: TilQazyna/Til-corpus-raw-mix-rucodemath-v1
+target_tokens_clean: 55_000_000_000
+
+blocks:
+  ru:
+    tokens: 18_000_000_000
+    subsets:
+      - {name: web,       tokens: 4_000_000_000,  sources: [ru CommonCrawl/OSCAR, статьи, новости]}
+      - {name: edu,       tokens: 4_000_000_000,  sources: [образовательные тексты, лекции]}
+      - {name: techdoc,   tokens: 3_000_000_000,  sources: [техдокументация ru]}
+      - {name: kz_ru_gov, tokens: 3_000_000_000,  sources: [казахстанские ru гос/правовые документы]}
+      - {name: books,     tokens: 2_000_000_000,  sources: [книги, публицистика, long-form]}
+      - {name: dialog,    tokens: 2_000_000_000,  sources: [диалоги, Q&A, форумы]}
+  en:
+    tokens: 15_000_000_000
+    subsets:
+      - {name: stem,      tokens: 4_000_000_000,  sources: [STEM, наука, объяснения]}
+      - {name: techdoc,   tokens: 4_000_000_000,  sources: [техническая документация]}
+      - {name: wiki,      tokens: 3_000_000_000,  sources: [en.wikipedia, справочники]}
+      - {name: instruct,  tokens: 2_000_000_000,  sources: [инструкции, QA, reasoning-style]}
+      - {name: papers,    tokens: 2_000_000_000,  sources: [papers, abstracts, academic]}
+  code:
+    tokens: 15_000_000_000
+    note: комментарии/доки в коде — на kk/ru/en (не только en)
+    source_pool: [the-stack-v2, starcoderdata, github отфильтрованный по лицензии]
+    subsets:
+      - {name: python,    share: 0.30, tokens: 4_500_000_000}
+      - {name: js_ts,     share: 0.17, tokens: 2_500_000_000}
+      - {name: sql,       share: 0.10, tokens: 1_500_000_000}
+      - {name: java_kt,   share: 0.10, tokens: 1_500_000_000}
+      - {name: csharp,    share: 0.08, tokens: 1_200_000_000}
+      - {name: go,        share: 0.06, tokens: 900_000_000}
+      - {name: rust,      share: 0.06, tokens: 900_000_000}
+      - {name: c_cpp,     share: 0.06, tokens: 900_000_000}
+      - {name: devops,    share: 0.05, tokens: 750_000_000, kinds: [bash, yaml, docker, ci, nginx, openapi]}
+      - {name: markup,    share: 0.02, tokens: 350_000_000, kinds: [html, css, md, json, xml]}
+  math:
+    tokens: 7_000_000_000
+    note: пары «условие → решение → ответ», пошаговость, LaTeX, единицы
+    subsets:
+      - {name: school,    tokens: 1_500_000_000, sources: [школьная математика kk/ru/en]}
+      - {name: stepwise,  tokens: 2_000_000_000, sources: [пошаговые решения]}
+      - {name: latex,     tokens: 1_500_000_000, sources: [LaTeX, формулы, доказательства]}
+      - {name: olympiad,  tokens: 800_000_000,   sources: [олимпиадные, логические]}
+      - {name: notebooks, tokens: 700_000_000,   sources: [python notebooks, numeric reasoning]}
+      - {name: synthetic, tokens: 500_000_000,   sources: [синтетика после проверки]}
+
+requirements:
+  - код: только разрешающие лицензии (permissive), исключать GPL/копилефт по политике
+  - math: предпочтительно с проверяемым ответом для последующего eval (exp059)
+  - метить источник, лицензию, язык каждого документа
+licensing: permissive-only для кода; non-commercial исключать из MVP

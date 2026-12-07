@@ -1,0 +1,65 @@
+# ============================================================================
+# exp059: Eval suite для Til-MVP-1.1B (закрывает пробелы current-state.md)
+# Тип: eval. Планирующая запись.
+# Цель: морфология kk + код + математика + галлюцинации + latency + multilingual baseline.
+# Источник правды: docs/doctrine/national-foundation-1b.md (Eval-гейты)
+# Зависит от: exp058 (модель) | Также прогон baseline-моделей для сравнения
+# ============================================================================
+experiment_name: exp059_eval_suite
+type: eval
+target_model: TilQazyna/Til-core-llama-1b1-kkrumix-base-v1   # exp058
+
+# Новые наборы (нет в current-state) + переиспользование существующих eval-скриптов
+benchmarks:
+  - name: kk_morphology
+    status: new
+    measures: [сегментация, согласование суффиксов, словоформы, агглютинация]
+    note: главный отличительный gate — нигде нет, строим набор
+  - name: code
+    status: adapt
+    base: HumanEval / MBPP-style
+    extra: проверка объяснений кода на kk/ru/en (не только генерация)
+  - name: math
+    status: adapt
+    base: GSM8K-style kk/ru/en
+    measures: [правильность ответа, пошаговость, LaTeX]
+  - name: hallucination
+    status: new
+    measures: [фактологические пробы, корректные отказы, уверенность]
+  - name: latency_cost
+    status: new
+    measures: [tokens/s, RAM, на CPU / Apple Metal(CoreML) / GPU]
+    note: меряем и Apple Silicon путь (линия exp051/QazSync — деплой на M-чипах)
+  - name: multilingual_baseline
+    status: reuse
+    tools: [eval_bpb.py, eval_ner.py, eval_sentiment.py, eval_mc_bench.py,
+            eval_belebele.py, eval_sib200.py]
+
+# Реальные kk-бенчмарки (найдены 2026-06-07) — использовать в exp059, ИСКЛЮЧИТЬ из pretrain
+# (decontaminate в exp055 против них):
+kk_benchmark_datasets:
+  qa:        [issai/kazqad, issai/kazqad-retrieval, kz-transformers/arena-offline-qa]
+  mcqa:      [kz-transformers/mmlu-translated-kk, kz-transformers/kazakh-dastur-mc,
+              kz-transformers/kazakh-constitution-mc, kz-transformers/kazakh-unified-national-testing-mc,
+              kz-transformers/law-mc-codex, kz-transformers/kk-socio-cultural-bench-mc,
+              jafarisbarov/KazakhMMLU]
+  math:      [kz-transformers/gsm8k-kk-translated]      # kk математика — gate exp059 math
+  sentiment: [issai/kazsandra]
+  ner:       [issai/kaznerd]
+  llm_eval:  [issai/LLM_Eval_Using_Kazakh, issai/KazLLM_Benchmark_Dataset]
+  decontaminate_against_pretrain: true   # критично: убрать пересечения из exp055 до токенизации
+
+# Сравнение
+baselines:
+  - предыдущие Til (Llama 150M/600M) — показать прирост от 1.1B+мультиязычности
+  - где лицензия позволяет — внешние kk/мультиязычные SLM сопоставимого размера
+
+# Регрессия (тоже отсутствует в current-state)
+regression:
+  enabled: true
+  note: зафиксировать пороги; каждая новая версия (v1/v2) гоняется против них
+
+reports:
+  - таблица метрик по всем бенчмаркам + сравнение с baselines
+  - запись в WHITEPAPER.md (результаты, не план)
+  - обновить docs/doctrine/current-state.md (закрыть пробелы eval)

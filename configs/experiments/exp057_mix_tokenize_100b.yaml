@@ -1,0 +1,43 @@
+# ============================================================================
+# exp057: Финальный микс 100B + токенизация + packing
+# Тип: data_pipeline. Планирующая запись.
+# Цель: собрать из dedup-корпуса целевой микс kk45/ru18/en15/code15/math7,
+#       токенизировать MorphoBPE-96K, упаковать в блоки 8192 → pretokenized на HF.
+# Источник правды: docs/doctrine/national-foundation-1b.md (главный микс)
+# Выход: TilQazyna/Til-corpus-tokenized-multi-morphbpe96k-mvp100b-v1
+# Зависит от: exp055 (dedup-корпус), exp056 (токенайзер) | Кормит: exp058 (pretrain)
+# ============================================================================
+experiment_name: exp057_mix_tokenize_100b
+type: data_pipeline
+input_dataset: TilQazyna/Til-corpus-dedup-multi-v1     # exp055
+tokenizer_path: TilQazyna/Til-vocab-morphbpe-96k-kkrumix-v1  # exp056
+output_dataset: TilQazyna/Til-corpus-tokenized-multi-morphbpe96k-mvp100b-v1
+total_tokens: 100_000_000_000
+block_size: 8192
+
+# Главный микс (доли = доли токенов в финальном корпусе)
+mix:
+  kk:   {share: 0.45, tokens: 45_000_000_000}
+  ru:   {share: 0.18, tokens: 18_000_000_000}
+  en:   {share: 0.15, tokens: 15_000_000_000}
+  code: {share: 0.15, tokens: 15_000_000_000}
+  math: {share: 0.07, tokens: 7_000_000_000}
+
+# Стратегия достижения долей
+balancing:
+  method: target_token_budget_per_block
+  upsampling: разрешён для дефицитных kk-подблоков (макс ×2, без переобучения на одном источнике)
+  shuffling: глобальный shuffle документов + interleave блоков по долям
+  doc_separator: eos между документами; packing без кросс-документного внимания не требуется (causal LM)
+
+# Проверки перед публикацией
+validation:
+  - фактические доли в пределах ±1% от целевых
+  - нет eval-контаминации (повтор decontamination check на токенизированном)
+  - распределение длин документов; доля byte-fallback токенов < порога
+  - sanity-decode случайных блоков по каждому языку
+
+# Curriculum (опционально для exp058) — можно подать как порядок шардов
+curriculum:
+  enabled: false   # MVP: равномерный shuffle. Curriculum — кандидат для v1.
+  note: при включении — сначала чистый веб/edu, код/math с нарастанием доли

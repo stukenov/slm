@@ -1,0 +1,85 @@
+# ============================================================================
+# exp058: Til-MVP-1.1B — dense decoder-only pretrain на 100B токенов
+# Архитектура: Llama-3-style 2048h / 20L / 16heads / 4KV GQA / SwiGLU, vocab 96K
+# Tokenizer: TilQazyna/Til-vocab-morphbpe-96k-kkrumix-v1 (exp056)
+# Dataset: TilQazyna/Til-corpus-tokenized-multi-morphbpe96k-mvp100b-v1 (exp057)
+# Hardware: 8×H100 SXM 80GB класс (облако). ~13 суток wall-clock. Дорого.
+# Источник правды: docs/doctrine/national-foundation-1b.md (архитектура MVP)
+# Зависит от: exp056, exp057 | Кормит: exp059 (eval)
+# GATE перед запуском: токенайзер ок (exp056) + микс собран/провалидирован (exp057)
+#   + smoke round-trip train→save→load(HF)→infer (правило exp028, cloud-rules.md)
+# НИКАКИХ кастомных слоёв (QK-Norm и т.п.) — exp028 деградировала именно из-за этого.
+# ============================================================================
+inherits: base
+experiment_name: exp058_til_mvp_1b1
+
+model_name: Til-core-llama-1b1-kkrumix-base
+from_scratch: true
+
+model_config:
+  model_type: llama                  # HF-нативный LlamaForCausalLM, без кастомных модов
+  vocab_size: 96000
+  hidden_size: 2048
+  intermediate_size: 5504            # SwiGLU
+  num_hidden_layers: 20
+  num_attention_heads: 16            # head_dim 128
+  num_key_value_heads: 4             # GQA 4:1
+  hidden_act: silu
+  max_position_embeddings: 8192      # контекст 8K
+  rope_theta: 500000.0               # Llama-3-style для 8K+
+  rms_norm_eps: 1.0e-5
+  tie_word_embeddings: true          # ~1.08B параметров суммарно
+  attention_bias: false
+  mlp_bias: false
+  bos_token_id: 1                    # ДОЛЖНЫ совпадать с токенайзером exp056
+  eos_token_id: 2
+  pad_token_id: 0
+
+# Pre-tokenized dataset (микс 100B, уже упакован блоками 8192)
+pretokenized_dataset: TilQazyna/Til-corpus-tokenized-multi-morphbpe96k-mvp100b-v1
+dataset_name: til-mvp-100b          # для логирования (обязателен даже с pretokenized)
+
+tokenizer_path: TilQazyna/Til-vocab-morphbpe-96k-kkrumix-v1
+tokenizer_mode: pretrained
+
+# РЕАЛИЗОВАННЫЙ бюджет (2026-06-07): открытый kk-потолок = 8.4B (HF исчерпан).
+# Финальный микс ~17-20B уникальных, kk-доминантный (kk ~48% / ru 20 / en 13 / math 9 / code 7).
+# Решение: 1.1B × 3 эпохи ≈ ~54B эффективных токенов (~46:1) — over-train эпохами вместо 100B уникальных.
+#   (Chinchilla-optimal для 1.1B ≈ 22B; 17-20B×3эп = здоровый over-train для дешёвого инференса.)
+# Гл. batch: 8gpu × pdbs 8 × block 8192 × grad_accum 4 = 2,097,152 ток/шаг
+# ~18B × 3 эпохи = 54B / 2.097M ≈ 25,800 шагов
+block_size: 8192
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 4
+num_train_epochs: 3                  # ~18-20B уникальных × 3 эпохи (повтор 3x безопасен)
+max_steps: 25800                     # ~54B эфф / 2.097M; уточнить по факт. размеру микса
+
+# Оптимизация
+learning_rate: 3.0e-4
+min_lr_ratio: 0.1                    # cosine до 10% (≈3e-5)
+lr_scheduler_type: cosine
+warmup_steps: 2000
+weight_decay: 0.1
+max_grad_norm: 1.0
+adam_beta1: 0.9
+adam_beta2: 0.95
+z_loss_coeff: 1.0e-4
+
+# Eval/Save
+eval_steps: 2000
+save_steps: 1000
+save_total_limit: 5
+logging_steps: 25
+
+# Performance
+bf16: true                           # bf16, НЕ fp16 (правило проекта)
+fp16: false
+dataloader_num_workers: 8
+torch_compile: true
+gradient_checkpointing: true         # 1.1B × seq 8192 — экономия памяти
+
+# Публикация (300M+ → gated, MIT — по CLAUDE.md)
+publish:
+  repo: TilQazyna/Til-core-llama-1b1-kkrumix-base-v1
+  gated: true
+  license: mit

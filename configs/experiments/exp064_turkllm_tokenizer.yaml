@@ -1,0 +1,64 @@
+# exp064 — TurkLLM tokenizer: shared Pan-Turkic tokenizer (balanced BPE → TurkMorphBPE).
+# Plan: docs/experiments/2026-10-25_exp064_turkllm_tokenizer.md
+# Source brief: docs/experiments/2026-10-25_exp064_turkllm_research_brief.md
+# Status: PLAN ONLY.
+experiment: exp064_turkllm_tokenizer
+type: tokenizer
+goal: one open tokenizer for Turkic languages — shorter text than GPT-4o/Llama3/Qwen3/Gemma3/Pan-Turkic on every core language, fair across languages, then prove morphology-aware variant improves small-model bpb.
+
+languages:
+  core: [kk, tr, uz, az, ky, tk, tt, ba, ug]       # all thresholds apply
+  extended: [kaa, crh]                              # trained, reported, no thresholds
+  transfer: [chv, tyv, kjh, sah, nog]               # minimal share, H4 transfer test
+  required_non_turkic: [ru, en, code, digits]
+  script_variants: [kk_Latn, uz_Cyrl, azb_Arab, ug_Latn]
+
+tokenizer:
+  base: byte-level BPE (HF tokenizers)              # never UNK
+  digits: single
+  chat_specials: true
+  vocab_sizes: [65536, 131072, 262144]              # 128K = main candidate
+
+runs:                                               # stage 1 = strategy A, stage 2 = strategy B
+  E01: {stage: 1, method: bpe, vocab: 65536}
+  E02: {stage: 1, method: bpe, vocab: 131072}
+  E03: {stage: 1, method: unigram, vocab: 131072}
+  E05: {stage: 1, method: parity_aware_bpe, vocab: 131072}
+  E04: {stage: 2, method: morphbpe, vocab: 131072}
+  E06: {stage: 2, method: turkmorphbpe, vocab: 131072}
+  E07: {stage: 2, method: turkmorphbpe, vocab: 65536}
+  E08: {stage: 2, method: turkmorphbpe, vocab: 262144}
+
+train_mix:
+  sampling_temperature: 0.3
+  max_upsample: 4
+  sources: [fineweb2, hplt_3.0, wikipedia, wikisource, til_corpus_kk]
+
+eval:
+  flores_plus_devtest: [tur_Latn, kaz_Cyrl, kir_Cyrl, uzn_Latn, azj_Latn, azb_Arab, tuk_Latn, tat_Cyrl, bak_Cyrl, uig_Arab, crh_Latn, kaa_Latn, chv_Cyrl, tyv_Cyrl, kjh_Cyrl]
+  external_tokenizers: [o200k_base, llama3, qwen3, gemma3, mt5, ArinUmut/pan-turkic-tokenizer, TilQazyna/Til-vocab-morphbpe-96k-kkrumix-v1]
+  morph_analyzer: apertium
+  morph_gold_words_per_lang: 300
+
+gates:
+  stage1:                                           # best 128K vocab
+    roundtrip_exact: 1.0
+    unk: 0
+    core9_fertility_vs_pan_turkic: -0.08            # avg, and lower on >=7/9 langs
+    beats_each_modern_tokenizer_on_each_core_lang: true
+    parity_worst_to_best_max: 1.25
+    ru_tokens_per_word_max: 1.7
+    en_tokens_per_word_max: 1.5
+    code_chars_per_token_min: 3.3
+    encode_speed_vs_plain_bpe_min: 0.5
+    vocab64k_fertility_vs_pan_turkic_max: 0.03
+  stage2:                                           # E06 vs E02
+    fertility_increase_per_lang_max: 0.10
+    morph_boundary_f1_gain_min_pp: 5
+    morph_boundary_f1_no_lang_below_baseline: true
+  stage3:                                           # 3 identical vanilla Llama ~150M non-embedding, equal bytes and compute (+-5%)
+    metric: bits_per_byte
+    core9_bpb_gain_min: 0.02
+    per_lang_bpb_loss_max: 0.03
+    transfer_langs_win_min: 3                       # of [chv, tyv, kjh, kaa]
+    hf_roundtrip_smoke: true

@@ -1,0 +1,47 @@
+experiment:
+  name: exp045_gptoss_progressive_ffn_distill
+  description: "Progressive layer-wise FFN distillation from GPT-OSS-20B MoE"
+  date: "2026-05-16"
+  status: pending
+
+approach:
+  method: progressive_layer_wise_ffn_distill
+  key_improvement: |
+    exp044 used teacher MLP inputs for all layers, but at inference student layer N
+    gets input from student layer N-1 (with accumulated error). Also 500 steps was
+    wildly insufficient for deep layers (MSE 0.008 for layer 0 vs 14726 for layer 23).
+
+    exp045 fixes both:
+    1. Progressive: collect MLP inputs from STUDENT (not teacher) for each layer
+    2. Adaptive: up to 2000 steps with early stopping (patience=200)
+    3. More calibration: 42 texts (~2500 tokens) vs 30 texts (~1840 tokens)
+
+model:
+  teacher: openai/gpt-oss-20b
+  student: stukenov/sozkz-core-gptoss-2b-mul-dense-v1
+  architecture: GptOssForCausalLM (24 layers, hidden=2880)
+  params_per_layer:
+    gate_up_proj: [1, 2880, 5760]
+    gate_up_proj_bias: [1, 5760]
+    down_proj: [1, 2880, 2880]
+    down_proj_bias: [1, 2880]
+
+training:
+  lr: 5e-4
+  max_steps_per_layer: 2000
+  patience: 200
+  optimizer: AdamW
+  scheduler: CosineAnnealingLR
+  grad_clip: 1.0
+  max_length: 256
+  calibration_texts: 42
+
+infrastructure:
+  server: KazNU (164.138.46.36:15126)
+  gpus: 2x A10 24GB
+  teacher_device: cuda:0
+  student_device: cuda:1
+
+output:
+  hub_id: stukenov/sozkz-core-gptoss-2b-mul-progressive-v1
+  local_dir: outputs/exp045_progressive

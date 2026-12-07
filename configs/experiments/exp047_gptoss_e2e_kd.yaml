@@ -1,0 +1,51 @@
+experiment:
+  name: exp047_gptoss_e2e_kd
+  description: "End-to-end knowledge distillation from GPT-OSS-20B MoE"
+  date: "2026-05-16"
+  status: pending
+
+approach:
+  method: end_to_end_knowledge_distillation
+  key_insight: |
+    exp040-046 all tried MoE weight surgery (averaging, least-squares,
+    gradient FFN distill, expert selection). All failed: single FFN
+    cannot approximate 4-expert routing output.
+
+    exp047: standard KD (Hinton 2015). Train student on teacher logit
+    distribution end-to-end. Student learns own internal representations.
+    No weight conversion needed.
+
+model:
+  teacher: openai/gpt-oss-20b (MXFP4, Triton kernels on cuda:0)
+  student_init: outputs/exp040_gptoss_dense (correct attn/embed, avg FFN)
+  student_params: ~2.4B total, ~600M trainable (FFN only)
+
+training:
+  loss: "alpha * KL(student || teacher, T) + (1-alpha) * CE(student, labels)"
+  temperature: 4.0
+  alpha: 0.7
+  lr: 2e-5
+  optimizer: AdamW (betas=0.9/0.95, wd=0.01)
+  scheduler: cosine with warmup
+  max_steps: 5000
+  grad_accum: 4
+  warmup: 200
+  grad_clip: 1.0
+  max_length: 512
+  freeze: non-FFN (attention + embeddings frozen)
+  effective_batch: 4 sequences (~2048 tokens)
+  total_tokens: ~10M
+
+data:
+  primary: stukenov/sozkz-corpus-clean-v3 (Kazakh, cached locally)
+  secondary: wikimedia/wikipedia EN, RU (streaming, if available)
+  sampling: round-robin across available sources
+
+infrastructure:
+  server: KazNU (164.138.46.36:15126)
+  teacher_device: cuda:0 (~16GB MXFP4)
+  student_device: cuda:1 (~13GB model+optimizer+activations)
+
+output:
+  hub_id: stukenov/sozkz-core-gptoss-2b-mul-kd-v1
+  local_dir: outputs/exp047_e2e_kd

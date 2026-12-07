@@ -1,0 +1,83 @@
+# ============================================================================
+# exp055: Очистка + дедуп + quality-фильтр + decontamination
+# Тип: data_pipeline (не обучение). Планирующая запись.
+# Цель: сырьё exp053+exp054 → единый очищенный дедуплицированный корпус.
+# Источник правды: docs/doctrine/national-foundation-1b.md
+# Выход: TilQazyna/Til-corpus-dedup-multi-v1
+# Зависит от: exp053, exp054 | Кормит: exp057 (микс+токенизация)
+# Опираемся на существующее: scripts/data/minhash_dedup.py, scripts/data/clean_stage1.py,
+#                            scripts/analysis/contamination.py
+# ============================================================================
+experiment_name: exp055_corpus_clean_dedup
+type: data_pipeline
+input_datasets:
+  - TilQazyna/Til-corpus-raw-kk-multi-v1            # exp053
+  - TilQazyna/Til-corpus-raw-mix-rucodemath-v1      # exp054
+output_dataset: TilQazyna/Til-corpus-dedup-multi-v1
+
+# ---------------------------------------------------------------------------
+# Стратегия качества (директива: kk-текста МАЛО → не потерять всё на фильтре)
+# ---------------------------------------------------------------------------
+quality_strategy:
+  principle: оптимальное качество при минимальной потере объёма kk
+  granularity: sentence            # обрабатываем предложения, не весь документ
+  default_policy: salvage          # режем плохие предложения, документ сохраняем
+  conservative_filters: true       # пороги настраиваются от «сколько теряем», а не от идеала
+  gec_assisted: true               # чистка через наши GEC-модели (осторожно, см. stage gec_clean)
+  keep_original: true              # всегда хранить исходник рядом с очищенной версией
+  calibrate_on: held-out kk-сэмпл (объём до/после по каждому источнику)
+
+stages:
+  - name: normalize
+    ops: [unicode_nfc, fix_mojibake, strip_boilerplate, normalize_whitespace]
+    kk_specific: сохранять қ ғ ң ө ұ ү h і; не латинизировать
+    code_specific: сохранять отступы/пробелы/спецсимволы (НЕ трогать форматирование)
+  - name: language_filter
+    ops: [langdetect_per_doc]
+    note: kk не путать с tr/uz/tt; код/math метить как code/math, не как язык
+  - name: quality_filter
+    granularity: sentence            # РАБОТАЕМ НА УРОВНЕ ПРЕДЛОЖЕНИЙ, не всего документа
+    ops: [sentence_split, per_sentence_score, salvage_keep_good_sentences]
+    signals: [length, symbol_ratio, repetition, perplexity, toxicity, kk_char_ratio]
+    policy: salvage                  # режем плохие ПРЕДЛОЖЕНИЯ, документ сохраняем
+    min_good_sentences_per_doc: 1
+    note: |
+      kk-данных мало → фильтр КОНСЕРВАТИВНЫЙ, цель не потерять корпус.
+      Плохое предложение режется, хорошие из того же документа остаются.
+      Пороги калибруются на kk-сэмпле (held-out): объём до/после по источнику.
+      Для dialog/social/синтетики — отдельные (более строгие) пороги.
+  - name: gec_clean
+    optional: true                   # сначала A/B на сэмпле, потом решаем
+    granularity: sentence
+    tool: Til-fix GEC (наши GEC-модели 150M/300M/Qwen500M, см. current-state)
+    ops: [gec_normalize_kk_sentence]
+    note: |
+      Директива: чистить kk на уровне предложений через нашу GEC-модель
+      (орфография, типовые ошибки) ВМЕСТО выкидывания. НО GEC имеет высокий
+      false-positive (current-state: v3 FP 78%) → применять ОСТОРОЖНО: только
+      при высокой уверенности, валидировать на сэмпле (CER до/после), хранить
+      и оригинал, и очищенную версию, не портить уже корректный текст.
+  - name: dedup
+    ops: [minhash_lsh]
+    tool: scripts/data/minhash_dedup.py
+    granularity: document + near-duplicate (Jaccard >= 0.8)
+  - name: decontamination
+    ops: [remove_eval_overlap]
+    tool: scripts/analysis/contamination.py
+    against: [eval-наборы exp059 — морфология, GSM8K-style, HumanEval-style, Belebele, SIB200]
+    note: ОБЯЗАТЕЛЬНО до токенизации (exp057)
+  - name: kk_morpho_check
+    ops: [morpho_normality_score]
+    note: доля корректно морфо-разбираемых kk-слов как метрика качества блока
+
+# Целевые объёмы после очистки (должны сойтись с миксом exp057)
+targets_clean_tokens:
+  kk: 45_000_000_000
+  ru: 18_000_000_000
+  en: 15_000_000_000
+  code: 15_000_000_000
+  math: 7_000_000_000
+
+reports:
+  - удалено на каждой стадии (% и токены) по блокам
+  - финальный datasheet: источники, лицензии, доли, морфо-score kk

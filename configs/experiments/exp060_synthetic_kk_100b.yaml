@@ -1,0 +1,61 @@
+# ============================================================================
+# exp060: Синтетический казахский корпус (Gemma-first, self-host на GPU через vLLM)
+# Тип: data_pipeline_generation. Планирующая запись.
+# Источник правды: docs/experiments/2026-06-07_exp060_synthetic_kk.md
+# Цель: добрать kk-объём генерацией на СВОЁМ GPU-железе (не API) — дёшево и воспроизводимо.
+# Зависит от: exp053 (реальный kk = якорь+seeds), exp056 (токенайзер) | Кормит: exp057/exp058
+# ============================================================================
+experiment_name: exp060_synthetic_kk_100b
+type: data_pipeline_generation
+language: kk
+anchor_real_kk_tokens: 8_400_000_000
+aspirational_total_kk: 100_000_000_000
+serving: vLLM (offline batched generation; tensor-parallel для крупных моделей)
+
+# ---- ГЕНЕРАТОРЫ (Gemma-first) ----
+# VRAM ≈ bf16 (2.2×params) либо AWQ/GPTQ int4 (≈0.6×params). throughput = порядок (vLLM, output tok/s).
+models:
+  gen_primary:    {name: google/gemma-3-27b-it,  vram_bf16: ~56GB, vram_int4: ~16GB, role: качество (cosmopedia/grounded)}
+  gen_balanced:   {name: google/gemma-3-12b-it,  vram_bf16: ~26GB, vram_int4: ~8GB,  role: баланс объём/качество}
+  gen_bulk:       {name: google/gemma-3-4b-it,   vram_bf16: ~9GB,  vram_int4: ~3GB,  role: массовая генерация/аугментация}
+  gen_fallback:   {name: google/gemma-2-9b-it,   vram_bf16: ~20GB, vram_int4: ~6GB,  role: запасной, влезает в A10}
+  mt_kazllm:      {name: issai/KazLLM-1.0-8B,    vram_bf16: ~17GB, vram_int4: ~5GB,  role: kk-нативный перевод/генерация, ЛИЦЕНЗИЯ non-commercial — проверить!}
+  mt_nllb:        {name: facebook/nllb-200-3.3B, vram_bf16: ~7GB,                     role: дешёвый массовый MT en/ru→kk}
+
+# ---- ЖЕЛЕЗО: что влезает + примерный throughput (output tok/s, vLLM, batched) ----
+hardware_matrix:
+  A10_23GB:    {fits_bf16: [gemma-3-4b, gemma-2-9b, kazllm-8b, nllb], fits_int4: [gemma-3-12b, gemma-3-27b], tok_s: {gemma-3-4b: 6000, gemma-2-9b: 3500, gemma-3-27b-int4: 1800, nllb: 8000}}
+  RTX4090_24GB:{fits_bf16: [gemma-3-4b, gemma-2-9b, kazllm-8b], fits_int4: [gemma-3-12b, gemma-3-27b], tok_s: {gemma-2-9b: 4500, gemma-3-27b-int4: 2200}}
+  A100_80GB:   {fits_bf16: [gemma-3-27b, gemma-3-12b, все мельче], tok_s: {gemma-3-12b: 9000, gemma-3-27b: 5000}}
+  H100_80GB:   {fits_bf16: [gemma-3-27b, все мельче], tok_s: {gemma-3-4b: 40000, gemma-2-9b: 25000, gemma-3-12b: 16000, gemma-3-27b: 10000}}
+  kaznu_2xA10: {note: текущее железо; TP=2 → gemma-3-27b bf16 ВЛЕЗАЕТ (2×23=46GB > 56? нет — нужен int4 или TP+offload); реально gemma-2-9b/gemma-3-4b bf16 на каждой A10, агрегат ~7-10k tok/s}
+
+# ---- ТРЕКИ (генератор подобран под железо) ----
+tracks:
+  - {name: mt_translate,     target: 40_000_000_000, gen: [mt_nllb (масса), mt_kazllm/gemma-3-12b (качество)], src: [fineweb-edu, wiki en/ru, openwebmath, ru fineweb-2], note: главный рычаг объёма}
+  - {name: cosmopedia_kk,    target: 25_000_000_000, gen: [gemma-3-27b-it (качество), gemma-3-12b-it (объём)], seeds: таксономия KZ (школа/наука/история/культура/право/IT/how-to)}
+  - {name: grounded_expand,  target: 15_000_000_000, gen: [gemma-3-12b-it], seeds: реальный kk exp053 → QA/summary/диалог/перефраз}
+  - {name: augmentation,     target: 10_000_000_000, gen: [gemma-3-4b-it (масса), backtranslation kk→ru→kk], seeds: реальный kk}
+  - {name: structured,       target: 10_000_000_000, gen: [gemma-3-12b-it; morphology=FST из exp056, не LLM], sub: [math 4B, code_kk 3B, morpho 2B, dialog 3B]}
+
+# ---- ПЛАН: ВЫПОЛНЕНИЕ НА 8×H100 (выбрано пользователем) ----
+# 8 реплик (1 модель/GPU, data-parallel), скрипт scripts/exp060/gen_vllm.py.
+# 8×H100 throughput (агрегат): gemma-3-27b ~80k, gemma-3-12b ~128k, gemma-2-9b ~200k, gemma-3-4b ~320k tok/s.
+execution_8xh100:
+  serving: 8 vLLM-реплик, 1 модель/GPU (27b bf16 56GB влезает в 80GB), --tp 1; --tp 2 для длинного ctx
+  allocation:
+    quality_tracks: {model: gemma-3-27b-it, tracks: [cosmopedia, grounded, structured], target: ~40B, time: ~6 дней (80k tok/s)}
+    volume_tracks:  {model: gemma-3-12b-it, tracks: [mt_translate, augmentation],        target: ~60B, time: ~5.5 дней (128k tok/s)}
+  total: ~100B синтетики, ~10-14 дней суммарно (или параллельно если 2 бокса)
+  cost: 8×H100 ~$20-30/ч → ~$3-10k за 100B (vs ~$60k API gpt-4o-mini → ~10x дешевле)
+  pipeline: build_prompts.py → gen_vllm.py → (gzip→text) → exp055/clean_par → exp057/pack_par → publish
+licensing_note: генерация на Gemma (проверить Gemma Terms на output→training); KazLLM/NLLB = non-commercial (research only)
+
+# ---- ГЕЙТЫ (анти-collapse + качество) ----
+gates:
+  collapse_guard: {real_kk_min_share: 0.25, generators_min: 2, single_generation: true}
+  filters: [dedup exact+minhash, perplexity, kk_morpho_normality, symbol_ratio, length]
+  mt_quality: back_translation_cos >= порог; пометка mt=true; доля MT в миксе ограничена
+  factuality: подвыборка cosmopedia на проверку; grounded безопаснее
+  decontamination: против exp059 (kazqad/mmlu-kk/gsm8k-kk/*-mc)
+  licensing: Gemma — проверить Gemma Terms на синтетику для обучения; KazLLM non-commercial — флаг

@@ -1,0 +1,29 @@
+# exp062 — Til tokenizer v2 (128K, single-digit, agentic-aware). Plan: docs/experiments/2026-06-08_exp062_tokenizer_v2.md
+experiment: exp062_tokenizer_v2
+goal: retrain tokenizer — adequate math/code fertility + single-digit numbers + agentic structural atoms (JSON/md/diff/tool-call) + chat/FIM/reasoning specials, never-UNK (byte-level).
+
+tokenizer:
+  type: byte-level BPE (HF tokenizers)        # never UNKs by construction
+  vocab_size: 131072                          # 128K; comparison variant 100K
+  pre_tokenizer: [Digits(individual_digits=true), ByteLevel(add_prefix_space=false)]
+  digits: single                              # #1 fix — place-value alignment for math
+  reserved_special: 384                       # 256-512 band, no-resize growth
+
+train_mix_chars:                              # tokenizer fitting mix (tunes fertility) — NOT model corpus mix
+  kk: 0.22
+  en: 0.28
+  ru: 0.18
+  code: 0.20
+  math: 0.07
+  agentic: 0.05                               # JSON/md/diff/tool-call (+ hard-reserved atoms)
+sample_gb: 12
+
+fertility_targets_char_per_tok:               # higher = better
+  kk: [5, 6]
+  ru: [5, 6]
+  en: [5, 6]
+  code: [3.5, 4]
+  math: [3.5, 4]
+gates: char/tok kk/ru/en>=4.5, code/math>=3.3; structural diff/md/json>=3.0-4.0; digits single; specials 1-tok; unicode roundtrip (no UNK)
+
+note: NEW vocab → model retrain from scratch + retokenize Til-corpus on H100 (fold into exp061 v2 retrain). Publish best → TilQazyna/Til-vocab-morphbpe-v2-128k.

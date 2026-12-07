@@ -1,0 +1,48 @@
+# exp063 — Kazakh Audio Corpus → HuggingFace (TilQazyna)
+# Import the Google-Drive "AUDIO CORPUS" (audiobooks + shalqar) and publish it as
+# a gated HF audio dataset. Data-publication experiment (no training).
+
+experiment:
+  id: exp063
+  name: audio_corpus_kk
+  kind: data_publication
+  date: 2026-06-09
+
+source:
+  type: google_drive_folder
+  folder_id: "1TnSy2FSwnpBqwdGEtsN8hQJWQSCRiEQF"   # title "2.5.4 "
+  owner: "bauyrzhan.serykbay21.03@gmail.com"
+  layout:
+    audio:
+      - "AUDIO CORPUS/kitap_full_dataset"          # Kazakh-literature audiobooks (mp3)
+      - "AUDIO CORPUS/shalqar_dataset_final"       # shalqar set (mp3)
+    transcripts: "AUDIO CORPUS/transcriptions"     # path-mirror of the audio trees (txt)
+  pairing: path_mirror   # audio X/rel.mp3  <->  transcriptions/X/rel.txt
+  counts: { mp3: 3303, txt: 3318, folders: 937 }
+
+download:
+  host: kaznu                                       # root@164.138.46.36 -p 15126
+  tool: rclone                                      # gdown anonymous bulk hit Google's throttle
+  remote: gdrive (user OAuth, shared-with-me)
+  dest: "/root/til/gdrive_254"
+
+format:
+  type: huggingface_audiofolder
+  release_dir: "/root/til/exp063_release"
+  metadata: metadata.jsonl
+  fields: [file_name, transcription, source, book, chapter, duration_s]
+  staging: hardlink   # os.link into data/ ; source tree preserved, no byte copy
+
+publish:
+  repo: "TilQazyna/Til-Audio-Corpus-KK-v1"
+  repo_type: dataset
+  gated: manual        # public listing, manual-approval access (user directive)
+  license: other       # third-party copyrighted narrations; source-available, gated
+  language: kk
+  task_categories: [automatic-speech-recognition, text-to-speech]
+
+scripts:
+  build: scripts/exp063_audio_corpus/build_metadata.py
+  readme: scripts/exp063_audio_corpus/gen_readme.py
+  verify: scripts/exp063_audio_corpus/verify_load.py
+  publish: scripts/exp063_audio_corpus/publish.sh

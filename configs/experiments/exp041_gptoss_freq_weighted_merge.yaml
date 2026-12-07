@@ -1,0 +1,33 @@
+experiment:
+  name: exp041_gptoss_freq_weighted_merge
+  type: merge
+  description: >
+    Frequency-weighted MoE expert averaging for GPT-OSS-20B.
+    Weight each expert by router activation frequency on multilingual
+    calibration data (KZ/RU/EN/code). Should produce better quality
+    than uniform averaging (exp040).
+
+source_model:
+  name: openai/gpt-oss-20b
+  type: moe
+  total_params: 21B
+  active_params: 3.6B
+  experts_per_layer: 32
+  top_k: 4
+  quantization: mxfp4
+
+merge:
+  method: frequency_weighted_averaging
+  calibration_prompts: 32  # 8 per domain (EN/KZ/RU/code)
+  calibration_tokens: ~3000
+  weight_source: router_activation_frequency
+
+output:
+  hub_repo: stukenov/sozkz-core-gptoss-2b-mul-freq-merge-v1
+  estimated_params: 2.4B
+  precision: bf16
+
+infrastructure:
+  server: kaznu
+  gpus: 2x A10 (24GB each)
+  ram: 1TB

@@ -1,0 +1,66 @@
+# ============================================================================
+# exp056: MorphoBPE 96K — shared multilingual токенайзер с kk морфо-претокенизатором
+# Тип: tokenizer. Планирующая запись. ЗАПУСКАЕТСЯ ЛОКАЛЬНО на M1 (большой GPU не нужен).
+# Цель: 96K vocab, kk режется морфо-осознанно → меньше vocab при той же мультиязычности.
+# Источник правды: docs/doctrine/national-foundation-1b.md (блок «Токенайзер»)
+# Выход: TilQazyna/Til-vocab-morphbpe-96k-kkrumix-v1
+# Зависит от: сэмпл exp055 (или сэмпл сырья) | Кормит: exp057, exp058
+# Продолжает линию: exp039 (morphbpe-256k-kk) → теперь 96K и multilingual
+# ============================================================================
+experiment_name: exp056_morphbpe_96k
+type: tokenizer
+output_tokenizer: TilQazyna/Til-vocab-morphbpe-96k-kkrumix-v1
+vocab_size: 96000
+tokenizer_type: morphbpe          # морфо-претокенизатор + BPE
+shared_multilingual: true
+byte_fallback: true               # обязательно
+
+# kk морфо-претокенизатор (детерминированный, быстрый — иначе токенизация 100B недостижима)
+kk_pretokenizer:
+  engine: fst                     # apertium-kaz / собственный FST; кандидаты — оценить в эксп.
+  segments: [основа, суффиксы, окончания, словообразование]
+  examples:
+    - "кітаптарымыздан -> кітап + тар + ымыз + дан"
+    - "бармағандықтан -> бар + ма + ған + дық + тан"
+  note: в финальном vocab это merge-операции, не явные плюсы для пользователя
+
+# Прочие языки
+ru_en_pretokenizer: bpe_sp_style  # обычный BPE/SentencePiece-style
+code_handling: сохранять пробелы, отступы, спецсимволы
+math_handling: LaTeX, Unicode math, цифры, единицы
+
+# Смесь для ОБУЧЕНИЯ токенайзера (отдельная от pretrain-микса)
+training_mix:
+  kk_morpho_segmented: 0.50
+  ru: 0.15
+  en: 0.12
+  code: 0.15
+  math_latex_tables: 0.05
+  mixed_kk_ru_en_code: 0.03
+
+# Целевая структура vocab (ориентир, не жёсткое ручное разбиение)
+vocab_zones_target:
+  kk_stems: [0.30, 0.35]
+  kk_suffixes_morphemes: [0.05, 0.08]
+  ru: [0.16, 0.20]
+  en: [0.14, 0.18]
+  code_syntax: [0.15, 0.20]
+  math_latex_numbers: [0.05, 0.08]
+  names_toponyms_mixed: [0.05, 0.08]
+  special_byte_fallback: [0.01, 0.02]
+
+# Special tokens (зафиксировать — exp058 model_config должен совпасть)
+special_tokens:
+  bos_token_id: 1
+  eos_token_id: 2
+  pad_token_id: 0
+  unk_token_id: 3
+
+# Целевые метрики (GATE — без прохождения не идём в exp057/exp058)
+gate_metrics:
+  kk_tokens_per_word_max: 2.0
+  ru_tokens_per_word_max: 1.6
+  en_tokens_per_word_max: 1.4
+  kk_long_word_tokens_avg_max: 4        # 2-4 в среднем
+  code_indentation_preserved: true
+  kz_names_toponyms_not_bytelevel: true

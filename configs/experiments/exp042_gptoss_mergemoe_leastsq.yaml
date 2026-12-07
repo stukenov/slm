@@ -1,0 +1,31 @@
+experiment:
+  name: exp042_gptoss_mergemoe_leastsq
+  type: merge
+  description: >
+    MergeMoE least-squares merge for GPT-OSS-20B.
+    For each layer, collect input/output pairs from full MoE inference,
+    then solve W = argmin ||XW - Y||^2 to find optimal merged weights.
+    Based on arXiv:2510.14436.
+
+source_model:
+  name: openai/gpt-oss-20b
+  type: moe
+  total_params: 21B
+  experts_per_layer: 32
+  top_k: 4
+  quantization: mxfp4
+
+merge:
+  method: least_squares_output_matching
+  calibration_prompts: 64
+  paper: "arXiv:2510.14436"
+
+output:
+  hub_repo: stukenov/sozkz-core-gptoss-2b-mul-lsq-merge-v1
+  estimated_params: 2.4B
+  precision: bf16
+
+infrastructure:
+  server: kaznu
+  gpus: 2x A10
+  ram: 1TB

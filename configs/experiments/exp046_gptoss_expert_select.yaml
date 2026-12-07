@@ -1,0 +1,28 @@
+experiment:
+  name: exp046_gptoss_expert_select
+  description: "Expert selection: pick best single expert per layer from GPT-OSS-20B MoE"
+  date: "2026-05-16"
+  status: pending
+
+approach:
+  method: expert_selection_per_layer
+  key_insight: |
+    All prior approaches tried to combine/average experts, losing specialization.
+    Gradient optimization cant recover the information in limited steps/data.
+
+    Instead: for each of 24 layers, test all 32 experts individually against
+    the teacher MoE output. Pick the single expert with lowest MSE.
+    This preserves one expert perfectly with zero optimization needed.
+
+model:
+  teacher: openai/gpt-oss-20b
+  architecture: 24 layers, 32 experts/layer, top-4 routing, hidden=2880
+  output_params: ~2.4B (same structure, 1 expert/layer instead of 32)
+
+infrastructure:
+  server: KazNU (164.138.46.36:15126)
+  gpu: cuda:0 for teacher inference, CPU for expert testing
+
+output:
+  hub_id: stukenov/sozkz-core-gptoss-2b-mul-expert-select-v1
+  local_dir: outputs/exp046_expert_select
