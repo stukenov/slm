@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Только офлайн, только ≤1B — где облако невозможно</title>
+<style>
+  :root{
+    --bg:#f5f5f7;--ink:#1d1d1f;--ink2:#6e6e73;--card:#fff;
+    --radius:22px;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.05);
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--font);background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    display:flex;align-items:center;justify-content:center;min-height:100vh;padding:30px;
+  }
+  .stage{
+    aspect-ratio:16/9;
+    width:min(1320px,97vw,calc((100vh - 60px) * 16 / 9));
+    max-height:calc(100vh - 60px);
+    display:flex;flex-direction:column;gap:14px;
+  }
+
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 4px;}
+  .head h1{font-size:22px;font-weight:700;letter-spacing:-.01em;}
+  .head p{font-size:13px;color:var(--ink2);font-weight:500;margin-top:4px;max-width:64ch;}
+  .best{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:44%;}
+  .best .lbl{font-size:12px;font-weight:700;color:var(--ink2);align-self:center;margin-right:2px;}
+  .best .c{font-size:12px;font-weight:600;color:#0a5fd0;background:rgba(10,95,208,.1);
+    padding:5px 11px;border-radius:999px;}
+
+  .grid{
+    flex:1;display:grid;
+    grid-template-columns:repeat(4,1fr);
+    grid-template-rows:repeat(2,1fr);
+    gap:14px;
+  }
+  .card{
+    background:var(--card);border-radius:var(--radius);
+    padding:15px 17px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden;
+    opacity:0;transform:translateY(14px);
+    animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes rise{to{opacity:1;transform:none;}}
+  .dev{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .dev svg{width:34px;height:34px;}
+  .card h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em;}
+  .apps{display:flex;flex-direction:column;gap:2px;margin-top:auto;}
+  .apps span{font-size:12px;color:var(--ink2);line-height:1.25;font-weight:450;}
+  .apps span b{font-weight:600;color:var(--ink);}
+  .off{color:#0a7d44 !important;font-weight:700 !important;}
+  .star{position:absolute;top:13px;right:13px;font-size:10.5px;font-weight:700;
+    color:#c2410c;background:rgba(194,65,12,.1);padding:4px 8px;border-radius:8px;}
+
+  .a1 .dev{background:#e7f0ff}.a1 .dev svg{stroke:#0a5fd0}
+  .a2 .dev{background:#ece9fb}.a2 .dev svg{stroke:#5a3fc0}
+  .a3 .dev{background:#e2f5f0}.a3 .dev svg{stroke:#0a8a72}
+  .a4 .dev{background:#fde9f1}.a4 .dev svg{stroke:#d4548a}
+  .a5 .dev{background:#fff0e3}.a5 .dev svg{stroke:#c2761f}
+  .a6 .dev{background:#e6f6ea}.a6 .dev svg{stroke:#0a8a48}
+  .a7 .dev{background:#eaf4ff}.a7 .dev svg{stroke:#1577d6}
+  .a8 .dev{background:#fff4e0}.a8 .dev svg{stroke:#b9871a}
+
+  svg.ic{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+
+  .foot{display:flex;align-items:baseline;justify-content:space-between;padding:0 6px;}
+  .foot .lead{font-size:14px;font-weight:600;max-width:76%;}
+  .foot .meta{font-size:13px;color:var(--ink2);font-weight:500;}
+
+  .card:nth-child(1){animation-delay:.04s}.card:nth-child(2){animation-delay:.09s}
+  .card:nth-child(3){animation-delay:.14s}.card:nth-child(4){animation-delay:.19s}
+  .card:nth-child(5){animation-delay:.24s}.card:nth-child(6){animation-delay:.29s}
+  .card:nth-child(7){animation-delay:.34s}.card:nth-child(8){animation-delay:.39s}
+</style>
+</head>
+<body>
+  <div class="stage">
+
+    <div class="head">
+      <div>
+        <h1>Только офлайн, только ≤1B — где облако невозможно</h1>
+        <p>Нет сети или нужна реакция за миллисекунды — облачный LLM сюда не дотянется. Реалии Казахстана: степь, трасса, метро, регион</p>
+      </div>
+      <div class="best">
+        <span class="lbl">Почему не облако:</span>
+        <span class="c">нет сети</span><span class="c">на каждое нажатие</span>
+        <span class="c">реальное время</span><span class="c">встроенное железо</span><span class="c">приватно</span>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <!-- 1. КЛАВИАТУРА -->
+      <div class="card a1">
+        <div class="star">★ цель №1</div>
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M5 9.5h.01M9 9.5h.01M13 9.5h.01M17 9.5h.01M5 12.5h.01M9 12.5h.01M13 12.5h.01M17 12.5h.01M8 15.5h8"/>
+        </svg></div>
+        <h3>Клавиатура: автокоррекция</h3>
+        <div class="apps">
+          <span class="off">Офлайн · на каждое нажатие</span>
+          <span>морфо-Т9 и орфография казахского</span>
+          <span>облако не успеет — реакция мгновенная</span>
+        </div>
+      </div>
+
+      <!-- 2. ТРАНСЛИТЕРАЦИЯ -->
+      <div class="card a2">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <path d="M4 8h12l-3-3M20 16H8l3 3"/>
+        </svg></div>
+        <h3>Кириллица ↔ латиница на лету</h3>
+        <div class="apps">
+          <span class="off">Офлайн · по мере набора</span>
+          <span>предиктивный переход графики без ошибок</span>
+          <span>на устройстве, без задержки</span>
+        </div>
+      </div>
+
+      <!-- 3. ДИКТОВКА -->
+      <div class="card a3">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0"/><path d="M12 17v4M9 21h6"/>
+        </svg></div>
+        <h3>Диктовка · голос→текст</h3>
+        <div class="apps">
+          <span class="off">Офлайн ASR · где сигнала нет</span>
+          <span>метро, самолёт, степь</span>
+          <span>голос → текст на казахском</span>
+        </div>
+      </div>
+
+      <!-- 4. ОЗВУЧКА -->
+      <div class="card a4">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9.5a3.5 3.5 0 010 5M18.5 7a7 7 0 010 10"/>
+        </svg></div>
+        <h3>Озвучка · текст→речь</h3>
+        <div class="apps">
+          <span class="off">Офлайн TTS · в самолёте и ауле</span>
+          <span>навигация, чтение вслух</span>
+          <span>доступность для незрячих</span>
+        </div>
+      </div>
+
+      <!-- 5. СУБТИТРЫ -->
+      <div class="card a5">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M6 15.5h5M13 15.5h5"/><path d="M7 11h3M14 11h3"/>
+        </svg></div>
+        <h3>Живые субтитры на устройстве</h3>
+        <div class="apps">
+          <span class="off">Офлайн · в реальном времени</span>
+          <span>для слабослышащих, локальное видео</span>
+          <span>каждый кадр — облако не успевает</span>
+        </div>
+      </div>
+
+      <!-- 6. ГОЛОСОВЫЕ КОМАНДЫ -->
+      <div class="card a6">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <path d="M5 10v4M9 6v12M13 9v6M17 7v10M21 11v2"/>
+        </svg></div>
+        <h3>Голосовые команды в технике</h3>
+        <div class="apps">
+          <span class="off">Офлайн · встроенное железо</span>
+          <span>авто и IoT на трассе и в степи</span>
+          <span>команды на казахском, без GPU</span>
+        </div>
+      </div>
+
+      <!-- 7. ПЕРЕВОДЧИК -->
+      <div class="card a7">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <circle cx="12" cy="11" r="7"/><path d="M5 11h14"/><path d="M12 4c3.2 2.4 3.2 11.6 0 14M12 4c-3.2 2.4-3.2 11.6 0 14"/>
+        </svg></div>
+        <h3>Карманный переводчик</h3>
+        <div class="apps">
+          <span class="off">Офлайн KK↔RU · без роуминга</span>
+          <span>короткие фразы: граница, регион</span>
+          <span>там, где сети нет вообще</span>
+        </div>
+      </div>
+
+      <!-- 8. ЛОКАЛЬНЫЙ ПОИСК -->
+      <div class="card a8">
+        <div class="dev"><svg class="ic" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/><path d="M8.5 11h.01M11 11h.01M13.5 11h.01"/>
+        </svg></div>
+        <h3>Локальный поиск по файлам</h3>
+        <div class="apps">
+          <span class="off">Офлайн · эмбеддинги на устройстве</span>
+          <span>поиск по своим документам и заметкам</span>
+          <span>приватно, ничего не уходит в облако</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="foot">
+      <div class="lead">Облако здесь невозможно: нет интернета или нужна реакция за миллисекунды. Поэтому только модель на устройстве ≤1B.</div>
+      <div class="meta">≤1B там, где облака просто нет</div>
+    </div>
+  </div>
+</body>
+</html>

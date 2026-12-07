@@ -84,7 +84,24 @@ Each YAML is an immutable record of a training run. Configs inherit from `../bas
 | exp021_sft_alpaca_300m | Llama | 325M | Instruction SFT, 52K Kazakh Alpaca, 4×RTX 4090 |
 | exp022_gec_300m | Llama | 325M | GEC tag-based, 200K examples, 1ep. Accuracy 5-31%, FP 78% — needs retraining |
 
+### Phase 12: Til Foundation Program — Til-MVP-1.1B (exp053–059)
+Doctrine / source of truth: [`docs/doctrine/national-foundation-1b.md`](../../docs/doctrine/national-foundation-1b.md). Brand: publish to HF org `TilQazyna/`, repos `Til-…`.
+| Config | Type | Approach |
+|--------|------|----------|
+| exp053_corpus_kk_45b | data | Kazakh raw corpus → 45B (HF-first, runs on kaznu) — biggest risk |
+| exp054_corpus_rucodemath_55b | data | RU/EN/Code/Math raw → 55B (parallel to exp053) |
+| exp055_corpus_clean_dedup | data | clean+dedup+decontam; **sentence-level salvage + GEC-assisted** quality (kk scarce) |
+| exp056_morphbpe_96k | tokenizer | 96K shared MorphoBPE, kk morpho-pretokenizer (runs on M1) |
+| exp057_mix_tokenize_100b | data | final mix kk45/ru18/en15/code15/math7 + tokenize + pack 8192 |
+| exp058_til_mvp_1b1 | pretrain | dense 1.1B Llama-3-style (2048h/20L/16Q/4KV), 100B tok, 8×H100 |
+| exp059_eval_suite | eval | kk morphology + code + math + hallucination + latency + multilingual |
+
 ### Utility
 | Config | Purpose |
 |--------|---------|
 | smoke_cloud | Pipeline smoke test (50 steps, 1% data) |
+
+### TurkLLM (exp064)
+| Config | Type | Approach |
+|--------|------|----------|
+| exp064_turkllm_tokenizer | tokenizer | Pan-Turkic tokenizer: balanced byte-BPE (beat Pan-Turkic/GPT-4o/Llama3/Qwen3 on 9 core Turkic langs) → TurkMorphBPE, validated by bpb on ~150M models |

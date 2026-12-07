@@ -166,13 +166,81 @@ Resume behavior:
 
 This means the pod can be stopped and resumed later while continuing from unseen videos/chunks.
 
-Current synced state after inventory:
+## Collection History
 
-- `selected_videos = 113`
-- `processed_videos = 0`
-- `rejected_videos = 0`
-- `uploaded_chunks = 0`
-- `uploaded_shards = 0`
+### Phase 1: Full Pipeline on RunPod (2026-04-13)
+
+Ran full pipeline (Demucs + VAD + Whisper gate + chunking) with 4 workers on RunPod.
+
+| Metric | Value |
+|--------|-------|
+| Duration collected | **478 hours** |
+| Chunks uploaded | 138,675 |
+| Shards on HF | 1,066 (526 root + 180 w1 + 89 w2 + 257 w3 + 14 w4) |
+| Videos processed | 1,274 |
+| Videos rejected | 680 |
+| Selected pool | 85,382 videos |
+| Hardware | RunPod, 4× single GPU pods (4090/A6000/L40S/A100) |
+| Last activity | 2026-04-13 |
+
+### Phase 2: Download-Only on kaznu (started 2026-05-24)
+
+Lightweight download-only mode — no GPU, no processing. Raw opus audio uploaded to HF in shards for later processing.
+
+| Metric | Value |
+|--------|-------|
+| Server | kaznu (164.138.46.36:15126, 2×A10) |
+| Script | `scripts/exp038/download_only.py` |
+| Format | Opus (compressed, ~10x smaller than WAV) |
+| Throttle | 45s between downloads |
+| Shard size | 50 files per shard |
+| Upload path | `raw_audio/shard-NNNNN/` on HF |
+| State path | `state/dl/` on HF |
+| Rate | ~55 videos/hour |
+| Pool remaining | ~83,400 videos |
+| ETA at current rate | ~39 days for full pool |
+
+**Safe to stop anytime.** Signal handler uploads partial shard + syncs state on Ctrl+C/kill.
+
+### Check Status Command
+
+```bash
+# Quick status from local machine
+ssh -o ConnectTimeout=60 -o ServerAliveInterval=15 -o StrictHostKeyChecking=no -p 15126 root@164.138.46.36 \
+  "tail -5 /root/slm/data/exp038_raw_download/download.log; echo '---'; \
+   wc -l /root/slm/data/exp038_raw_download/state/downloaded.jsonl \
+         /root/slm/data/exp038_raw_download/state/failed.jsonl 2>/dev/null; \
+   echo '---'; du -sh /root/slm/data/exp038_raw_download/; \
+   echo '---'; screen -ls"
+```
+
+```bash
+# Restart if stopped
+ssh -p 15126 root@164.138.46.36 "
+  screen -dmS exp038_dl bash -c '
+    cd /root/slm && python3 scripts/exp038/download_only.py \
+      --data-dir /root/slm/data/exp038_raw_download \
+      --sleep 45 --shard-size 50 --sync-every 5 \
+      2>&1 | tee -a /root/slm/data/exp038_raw_download/download.log
+  '
+"
+```
+
+```bash
+# Stop gracefully
+ssh -p 15126 root@164.138.46.36 "screen -S exp038_dl -X stuff \$'\003'"
+```
+
+```bash
+# Check HF state (from anywhere with python + huggingface_hub)
+python3 -c "
+from huggingface_hub import hf_hub_download
+import json
+path = hf_hub_download('stukenov/sozkz-corpus-raw-kk-youtube-speech-v1', 'state/dl/downloaded.jsonl', repo_type='dataset')
+lines = open(path).readlines()
+print(f'Downloaded: {len(lines)} videos')
+"
+```
 
 ## Research Notes
 
