@@ -64,7 +64,23 @@ def train(config: dict) -> None:
             )
 
     logger.info("Tokenizer: %s", tokenizer_path)
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path)
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(tokenizer_path)
+    except (ValueError, KeyError):
+        from transformers import PreTrainedTokenizerFast
+        from huggingface_hub import hf_hub_download
+        import json as _json
+        tok_file = hf_hub_download(tokenizer_path, "tokenizer.json")
+        cfg_file = hf_hub_download(tokenizer_path, "tokenizer_config.json")
+        cfg_data = _json.loads(Path(cfg_file).read_text())
+        tokenizer = PreTrainedTokenizerFast(
+            tokenizer_file=tok_file,
+            bos_token=cfg_data.get("bos_token"),
+            eos_token=cfg_data.get("eos_token"),
+            pad_token=cfg_data.get("pad_token"),
+            model_max_length=cfg_data.get("model_max_length", 4096),
+        )
+        logger.info("Loaded tokenizer via PreTrainedTokenizerFast fallback")
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
