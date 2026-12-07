@@ -64,3 +64,11 @@ results/cosyvoice_kk/
 results/mms_tts_kk/
 .planning/
 scripts/exp051/QazSpeechMac
+
+# Secrets and private media (kept in personal vault, never in git)
+*cookies*.txt
+.codex-*
+*.pth
+*.mp3
+*.wav
+!hf_cleanup_manifest/**/*.wav
