@@ -1,0 +1,105 @@
+---
+- name: "exp040: Merge GPT-OSS-20B MoE to dense on KazNU"
+  hosts: kaznu
+  vars:
+    venv_path: "{{ project_dir }}/.venv"
+    screen_name: exp040_moe_merge
+    output_dir: "{{ project_dir }}/outputs/exp040_gptoss_dense"
+    hub_repo: "stukenov/sozkz-core-gptoss-2b-mul-dense-merge-v1"
+    log_file: "{{ project_dir }}/logs/exp040_moe_merge.log"
+
+  tasks:
+    - name: Sync project files to server
+      synchronize:
+        src: "{{ playbook_dir }}/../"
+        dest: "{{ project_dir }}/"
+        rsync_opts:
+          - "--exclude=.git"
+          - "--exclude=.venv"
+          - "--exclude=outputs"
+          - "--exclude=logs"
+          - "--exclude=__pycache__"
+          - "--exclude=*.egg-info"
+          - "--exclude=nano"
+          - "--exclude=bedrock-kk-benchmark"
+        delete: false
+
+    - name: Ensure output and log dirs exist
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ output_dir }}"
+        - "{{ project_dir }}/logs"
+
+    - name: Install project in editable mode
+      command: "{{ venv_path }}/bin/pip install -e '.[merge]'"
+      args:
+        chdir: "{{ project_dir }}"
+      ignore_errors: true
+
+    - name: Ensure merge dependencies installed
+      command: >
+        {{ venv_path }}/bin/pip install
+        safetensors huggingface_hub torch transformers
+      args:
+        chdir: "{{ project_dir }}"
+
+    - name: Check HuggingFace auth
+      command: "{{ venv_path }}/bin/huggingface-cli whoami"
+      register: hf_auth
+      ignore_errors: true
+
+    - name: Show HF auth status
+      debug:
+        msg: "HF auth: {{ hf_auth.stdout | default('FAILED') }}"
+
+    - name: Check GPU status
+      command: nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader
+      register: gpu_status
+
+    - name: Show GPU info
+      debug:
+        msg: "{{ gpu_status.stdout_lines }}"
+
+    - name: Check available RAM
+      command: free -h
+      register: ram_info
+
+    - name: Show RAM info
+      debug:
+        msg: "{{ ram_info.stdout_lines }}"
+
+    - name: Kill existing screen session if any
+      command: "screen -S {{ screen_name }} -X quit"
+      ignore_errors: true
+
+    - name: Launch merge in screen session
+      shell: |
+        screen -dmS {{ screen_name }} bash -c '
+          source {{ venv_path }}/bin/activate
+          cd {{ project_dir }}
+          echo "=== exp040 MoE merge started at $(date) ===" | tee {{ log_file }}
+          python -m slm.moe_merge \
+            --model openai/gpt-oss-20b \
+            --output-dir {{ output_dir }} \
+            --push-to-hub {{ hub_repo }} \
+            --test \
+            2>&1 | tee -a {{ log_file }}
+          echo "=== exp040 MoE merge finished at $(date) ===" | tee -a {{ log_file }}
+        '
+
+    - name: Verify screen session started
+      command: screen -ls
+      register: screen_list
+
+    - name: Show running screens
+      debug:
+        msg: "{{ screen_list.stdout_lines }}"
+
+    - name: Show monitoring commands
+      debug:
+        msg: |
+          Monitor progress:
+            ssh kaznu "tail -f {{ log_file }}"
+            ssh kaznu "screen -r {{ screen_name }}"
