@@ -1,0 +1,4 @@
+# exp061 — ru boost to hit the 18% mix share (ru target ~7.2B unique; had 4.1B → +~3B).
+# C4 Russian (allenai/c4 config ru, parquet-native) — distinct from FineWeb-2 (no overlap).
+sources:
+  - {name: ru_c4, repo: allenai/c4, config: ru, split: train, text_field: text, block: ru, gated: false, trust_remote_code: false, note: "C4 Russian — ru boost (+~3B) for 18% mix share"}

@@ -1,0 +1,3 @@
+# MADLAD-400 kk — access OK (gated=False). clean split. CC-derived (дедуп срежет оверлап позже).
+sources:
+  - {name: madlad_kk, repo: allenai/MADLAD-400, config: kk, split: clean, text_field: text, block: web, gated: false, trust_remote_code: true, note: "MADLAD-400 kk clean"}

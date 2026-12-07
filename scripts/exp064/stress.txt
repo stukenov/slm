@@ -1,0 +1,13 @@
+Qazaqstan Respublikasy — täuelsız, demokratiialyq, zaiyrly memleket.
+Ўзбекистон Республикасининг пойтахти — Тошкент шаҳри.
+Uyghur tili türkiy tillar ailisige kiridu.
+تەبرىز شەھىرى ئىراننىڭ شىمالىدا جايلاشقان.
+Мен 2026 жылы Almaty-ға келдім, then went to İstanbul 🚀🇰🇿🇹🇷
+Цена: 12 345 678,90 ₸ (≈ $24 691.36), рост +3.14% за Q3.
+{"name": "get_weather", "arguments": {"city": "Бішкек", "unit": "°C"}}
+def fertility(tokens: list[int], words: int) -> float:
+    return len(tokens) / max(words, 1)
+<|im_start|>user
+Сәлем! Nasılsın?<|im_end|>
+ZWJ: 👩‍👩‍👧‍👦, combining: é vs é, NBSP: a b, tab:	end
+Ğ ğ İ ı Ş ş Ә ә Ғ ғ Қ қ Ң ң Ө ө Ұ ұ Ү ү Һ һ І і Ž ž Ň ň Ý ý Ä ä

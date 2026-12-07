@@ -1,0 +1,62 @@
+{
+  "azb_Arab.txt": {
+    "sha256": "e5f40dd9d93117432fefdcd3d7205e9ed1e9047c05e135ec67a222488fc5934e",
+    "lines": 1012
+  },
+  "azj_Latn.txt": {
+    "sha256": "dd91acbcbe6cd5b7cad71c30513576ef482ee6a0caa401f8aa64aceaa726d650",
+    "lines": 1012
+  },
+  "bak_Cyrl.txt": {
+    "sha256": "af1693e044543c94e8f1b686b90f0b5a8db4d476fff59dccf261c5f3d90f36fd",
+    "lines": 1012
+  },
+  "code.txt": {
+    "sha256": "a4688d24670aa242993c7437e143b6d78da9851ccc43135d6d961936f5d4dcc5",
+    "lines": 438
+  },
+  "crh_Latn.txt": {
+    "sha256": "fdfc28a97f800f0ee910e78058fafbf0b9aae1398f1053c116b6113d815bedc2",
+    "lines": 1012
+  },
+  "eng_Latn.txt": {
+    "sha256": "612e9fbe87997617c0fa8fa8929654a4f49b728d96738112c2b86ef6a1d78d88",
+    "lines": 1012
+  },
+  "kaz_Cyrl.txt": {
+    "sha256": "71e2301ba312faa8fc86624913e5bda576d4e5c6d33c48a59a1e899b36ea38ae",
+    "lines": 1012
+  },
+  "kir_Cyrl.txt": {
+    "sha256": "35ff70e98c268355a1a55462373f39b5b3d177de3031944e29c3923369113b22",
+    "lines": 1012
+  },
+  "rus_Cyrl.txt": {
+    "sha256": "cdc706ed862d1d35d8d67cfda0b396766646885434958b18291aa760ff1bb59e",
+    "lines": 1012
+  },
+  "stress.txt": {
+    "sha256": "8cc3e447a0e70caeeb4df418efc38117420e01bedfcb3ef98a5ff67503239c80",
+    "lines": 13
+  },
+  "tat_Cyrl.txt": {
+    "sha256": "5fed1904996ebc0fa77a63193207b4e6323383ca70e79679c805160198367683",
+    "lines": 1012
+  },
+  "tuk_Latn.txt": {
+    "sha256": "a68b64e7e10438717fec9be1cd78662eb4e350cd296824a9e4c2dc88e466de51",
+    "lines": 1012
+  },
+  "tur_Latn.txt": {
+    "sha256": "c0fe28cee25f77fbe8471bcd3c87d26c7a284f4f0420f4293c9ce004b9bef8f2",
+    "lines": 1012
+  },
+  "uig_Arab.txt": {
+    "sha256": "490a31c8461bcf7bd78d81301f9a2ed2691e94d43b17d715347ab3320559568e",
+    "lines": 1012
+  },
+  "uzn_Latn.txt": {
+    "sha256": "722b6d0cf62bbdd4b2ec2bd39721bff0d2021e948a2753a46b4af31ad9116beb",
+    "lines": 1012
+  }
+}

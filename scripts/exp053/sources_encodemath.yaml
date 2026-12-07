@@ -1,0 +1,8 @@
+# exp054 catch-up — collect ONLY en/code/math (ru already collected, overcollected).
+# Smaller caps for speed (full budgets later). Same collect_kk.py, --out exp054_mix_raw.
+sources:
+  - {name: en_finewebedu, repo: HuggingFaceFW/fineweb-edu, config: sample-10BT, split: train, text_field: text, block: en,   max_docs: 2000000, gated: false, trust_remote_code: false, note: "EN high-quality"}
+  - {name: en_wiki,       repo: wikimedia/wikipedia,     config: 20231101.en, split: train, text_field: text, block: en,   max_docs: 1000000, gated: false, trust_remote_code: false, note: "EN wiki"}
+  - {name: code_github,   repo: codeparrot/github-code,  config: null,        split: train, text_field: code, block: code, max_docs: 2000000, gated: false, trust_remote_code: true,  note: "GitHub code all-langs"}
+  - {name: math_openweb,  repo: open-web-math/open-web-math, config: default, split: train, text_field: text, block: math, max_docs: 1500000, gated: false, trust_remote_code: false, note: "OpenWebMath"}
+  - {name: math_finemath, repo: HuggingFaceTB/finemath,  config: finemath-4plus, split: train, text_field: text, block: math, max_docs: 1000000, gated: false, trust_remote_code: false, note: "FineMath 4plus"}

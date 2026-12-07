@@ -1,0 +1,14 @@
+# exp061 — grow ru/en/math (parquet-native, no custom loader → clean streaming).
+# code is collected separately (collect_code.py — github-code-clean parquet + license filter).
+# Tokenization deferred to H100; here we collect + clean + publish CLEAN jsonl only.
+# Run per-domain in its own screen with --only NAME --max-docs CAP.
+sources:
+  # --- Russian (FineWeb-2 rus_Cyrl, ODC-By, parquet-native) ---
+  - {name: ru_fineweb2,   repo: HuggingFaceFW/fineweb-2,   config: rus_Cyrl,        split: train, text_field: text, block: ru,   gated: false, trust_remote_code: false, note: "FineWeb-2 Russian (ODC-By)"}
+
+  # --- English (FineWeb-Edu sample-100BT, ODC-By, parquet-native) ---
+  - {name: en_finewebedu, repo: HuggingFaceFW/fineweb-edu, config: sample-100BT,    split: train, text_field: text, block: en,   gated: false, trust_remote_code: false, note: "FineWeb-Edu English (ODC-By)"}
+
+  # --- Math (OpenWebMath + FineMath-4plus, both parquet-native) ---
+  - {name: math_owm,      repo: open-web-math/open-web-math, config: null,          split: train, text_field: text, block: math, gated: false, trust_remote_code: false, note: "OpenWebMath"}
+  - {name: math_finemath, repo: HuggingFaceTB/finemath,    config: finemath-4plus,  split: train, text_field: text, block: math, gated: false, trust_remote_code: false, note: "FineMath 4plus (ODC-By)"}

@@ -1,0 +1,27 @@
+# exp054 — RU / EN / Code / Math raw-corpus manifest (HF-first). Collected with the
+# same collect_kk.py (--manifest this file). Per-source max_docs bounds a first pass;
+# final token budget (ru18/en15/code15/math7) is enforced in exp057.
+# Source of truth: docs/doctrine/national-foundation-1b.md (блоки RU/EN/Code/Math)
+# Output: TilQazyna/Til-corpus-raw-mix-rucodemath-v1
+# the-stack* / CulturaX are GATED → omitted until terms accepted (like OSCAR in exp053).
+sources:
+  # ---------------- RU (target 18B) ----------------
+  - {name: ru_fineweb2,   repo: HuggingFaceFW/fineweb-2, config: rus_Cyrl,    split: train, text_field: text, block: ru,   max_docs: 8000000, gated: false, trust_remote_code: false, note: "FineWeb-2 RU web (high quality)"}
+  - {name: ru_mc4,        repo: allenai/c4,              config: ru,          split: train, text_field: text, block: ru,   max_docs: 4000000, gated: false, trust_remote_code: true,  note: "mC4 RU"}
+  - {name: ru_wiki,       repo: wikimedia/wikipedia,     config: 20231101.ru, split: train, text_field: text, block: ru,   max_docs: 0,       gated: false, trust_remote_code: false, note: "RU Wikipedia (all)"}
+
+  # ---------------- EN (target 15B) ----------------
+  - {name: en_finewebedu, repo: HuggingFaceFW/fineweb-edu, config: sample-10BT, split: train, text_field: text, block: en, max_docs: 6000000, gated: false, trust_remote_code: false, note: "FineWeb-Edu EN (high quality STEM-leaning)"}
+  - {name: en_wiki,       repo: wikimedia/wikipedia,     config: 20231101.en, split: train, text_field: text, block: en,   max_docs: 0,       gated: false, trust_remote_code: false, note: "EN Wikipedia (all)"}
+  - {name: en_mc4,        repo: allenai/c4,              config: en,          split: train, text_field: text, block: en,   max_docs: 3000000, gated: false, trust_remote_code: true,  note: "C4 EN"}
+
+  # ---------------- Code (target 15B) — non-gated; comments/docs in kk/ru/en kept ----------------
+  - {name: code_github,   repo: codeparrot/github-code,  config: null,        split: train, text_field: code, block: code, max_docs: 4000000, gated: false, trust_remote_code: true,  note: "GitHub code (all langs; language field per row). the-stack is gated → later"}
+
+  # ---------------- Math (target 7B) ----------------
+  - {name: math_openweb,  repo: open-web-math/open-web-math, config: default, split: train, text_field: text, block: math, max_docs: 0,       gated: false, trust_remote_code: false, note: "OpenWebMath (~14B tok)"}
+  - {name: math_finemath, repo: HuggingFaceTB/finemath,  config: finemath-4plus, split: train, text_field: text, block: math, max_docs: 3000000, gated: false, trust_remote_code: false, note: "FineMath 4plus (high quality)"}
+
+# GATED / deferred (accept terms on HF as stukenov, then add):
+#   bigcode/the-stack-v2-dedup (code, gated), uonlp/CulturaX ru (gated), EleutherAI/proof-pile-2 (math)
+# Excluded EVAL (→ exp059 + decontaminate): gsm8k, MATH, HumanEval, MMLU, mbpp

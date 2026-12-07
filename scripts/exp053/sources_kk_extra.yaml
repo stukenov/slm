@@ -1,0 +1,21 @@
+# exp053b — ДОП. реальный kk из неочевидных мест (БЕЗ farabi-lab — alfarabi не дадут).
+# Собирается тем же collect_kk.py (--manifest этот файл, --out /root/til/exp053b_kk_extra).
+# Потом clean_par + minhash-dedup ПРОТИВ существующих 8.4B (тяжёлый CC-оверлап у madlad/cc100/glot500).
+# Источник правды: docs/experiments/2026-06-07_exp060_synthetic_kk.md (раздел поиска), exp053.
+sources:
+  # --- PDF (книги/legal/edu, НЕ CC — уникальное) — приоритет ---
+  - {name: finepdfs_kaz,   repo: HuggingFaceFW/finepdfs,      config: kaz_Cyrl,    split: train, text_field: text,    block: books,  gated: false, trust_remote_code: false, note: "PDF kk: книги/legal/edu/научка, 2.49GB, не-CC"}
+
+  # --- web (другие CC-экстракции — дедуп срежет оверлап) ---
+  # GATED — нужен accept terms на HF (stukenov). Пока завис/недоступен → раскомментить после accept:
+  # - {name: madlad_kk,    repo: allenai/MADLAD-400,          config: kk,          split: clean, text_field: text,    block: web,    gated: true,  trust_remote_code: true,  note: "MADLAD-400 kk clean — GATED"}
+  - {name: cc100_kk,       repo: statmt/cc100,                config: kk,          split: train, text_field: text,    block: web,    gated: false, trust_remote_code: true,  note: "CC100 kk (CC — дедуп срежет оверлап)"}
+  - {name: glot500_kaz,    repo: cis-lmu/Glot500,             config: kaz_Cyrl,    split: train, text_field: text,    block: web,    gated: false, trust_remote_code: false, note: "Glot500 kk компиляция"}
+  - {name: kazparc_kk,     repo: issai/kazparc,               config: null,        split: train, text_field: null,    block: web,    gated: false, trust_remote_code: false, note: "KazParC — kk сторона parallel"}
+
+  # НЕТ kk-config на HF (дропнуты; качать с первоисточника позже, мелко):
+  #   leipzig: wortschatz.uni-leipzig.de/en/download/Kazakh (~209M tok web 2019)
+  #   wikisource kk: wikimedia dump напрямую
+
+# Религия/ислам (Tanzil Коран kk) — качать отдельно с tanzil.net (на HF kk-пары нет); мелко, добавить позже.
+# Eval (НЕ в pretrain): jafarisbarov/TUMLU-mini (TurkicMMLU kk) → exp059.

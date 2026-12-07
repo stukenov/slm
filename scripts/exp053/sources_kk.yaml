@@ -1,0 +1,54 @@
+# exp053 — Kazakh raw-corpus source manifest (HF-first)
+# Source of truth: docs/doctrine/national-foundation-1b.md (блок «Казахский — 45B»)
+# Each entry: name (slug), repo (HF dataset), config, split, text_field (auto if null),
+#             block (kk subtype), license, gated, trust_remote_code, note.
+# All CommonCrawl-derived web sources OVERLAP heavily → net unique ≪ sum; exp055 dedup decides.
+# Eval sets (KazakhMMLU, LLM_Eval, *-mc) are DELIBERATELY EXCLUDED → used in exp059 + decontaminated.
+sources:
+  # ---------------- web (CommonCrawl-derived, dedup-heavy) ----------------
+  - {name: hplt2_kaz,        repo: HPLT/HPLT2.0_cleaned,                 config: kaz_Cyrl,     split: train, text_field: text,    block: web,   license: cc0-ish, gated: false, trust_remote_code: false, note: "HPLT v2 cleaned KK web — primary web backbone"}
+  - {name: fineweb2_kaz,     repo: HuggingFaceFW/fineweb-2,              config: kaz_Cyrl,     split: train, text_field: text,    block: web,   license: odc-by,  gated: false, trust_remote_code: false, note: "FineWeb-2 KK web (high quality) — added after discovery"}
+  - {name: glotcc_kaz,       repo: cis-lmu/GlotCC-V1,                    config: kaz-Cyrl,     split: train, text_field: content, block: web,   license: cc0,     gated: false, trust_remote_code: false, note: "GlotCC CommonCrawl KK"}
+  - {name: culturax_kk,      repo: uonlp/CulturaX,                       config: kk,           split: train, text_field: text,    block: web,   license: mc4/oscar, gated: true,  trust_remote_code: false, note: "CulturaX KK (gated — accept terms as stukenov)"}
+  - {name: mc4_kk,           repo: allenai/c4,                           config: kk,           split: train, text_field: text,    block: web,   license: odc-by,  gated: false, trust_remote_code: true,  note: "mC4 KK"}
+  # REMOVED — OSCAR-2201 gated access pending review (not approved). Re-add if granted.
+  # - {name: oscar2201_kk,   repo: oscar-corpus/OSCAR-2201,              config: kk,           split: train, text_field: text,    block: web,   license: cc0-ish, gated: true,  trust_remote_code: true,  note: "OSCAR 2201 KK (gated)"}
+  - {name: glotcc_overflow,  repo: cis-lmu/GlotCC-V1,                    config: kaz-Arab,     split: train, text_field: content, block: web,   license: cc0,     gated: false, trust_remote_code: false, note: "KK in Arabic script — keep separate, may drop"}
+
+  # ---------------- curated multidomain ----------------
+  - {name: multidomain_kk,   repo: kz-transformers/multidomain-kazakh-dataset, config: null,   split: train, text_field: null,    block: web,   license: see-card, gated: false, trust_remote_code: false, note: "Main curated KK multidomain (~80M rows, used in exp036/039)"}
+  - {name: nitec_unsorted,   repo: nitec/kazakh-unsorted,                config: null,         split: train, text_field: null,    block: web,   license: see-card, gated: false, trust_remote_code: false, note: "Large unsorted KK"}
+  - {name: small_kk_corpus,  repo: Arailym-tleubayeva/small_kazakh_corpus, config: null,       split: train, text_field: null,    block: web,   license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: sist_kk_corpus,   repo: Arailym-tleubayeva/sist-kazakh-corpus, config: null,        split: train, text_field: null,    block: web,   license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: mangi_multitask,  repo: mangi-llm/Kazakh_Multi-Task_corpus,   config: null,         split: train, text_field: null,    block: web,   license: see-card, gated: false, trust_remote_code: false, note: ""}
+
+  # ---------------- news / media ----------------
+  - {name: news_corpus,      repo: kurumikz/Kazakh_news_corpus,          config: null,         split: train, text_field: null,    block: news,  license: see-card, gated: false, trust_remote_code: false, note: "small but clean news"}
+
+  # ---------------- legal / gov ----------------
+  - {name: kz_codexes,       repo: ardakshalkar/KazakhstanCodexes,       config: null,         split: train, text_field: null,    block: legal, license: gov-public, gated: false, trust_remote_code: false, note: "KZ legal codexes (15.5k rows)"}
+  - {name: kz_codexes2,      repo: ardakshalkar/KazakhCodexes,           config: null,         split: train, text_field: null,    block: legal, license: gov-public, gated: false, trust_remote_code: false, note: "variant"}
+
+  # ---------------- books / literature ----------------
+  - {name: kk_literature,    repo: Nothingger/Kazakh-Literature-Collection, config: null,      split: train, text_field: null,    block: books, license: see-card, gated: false, trust_remote_code: false, note: "52 docs / 45MB, high quality lit"}
+
+  # ---------------- wiki / encyclopedic ----------------
+  - {name: wiki_kk,          repo: wikimedia/wikipedia,                  config: 20231101.kk,  split: train, text_field: text,    block: wiki,  license: cc-by-sa, gated: false, trust_remote_code: false, note: "KK Wikipedia"}
+  - {name: wiki_kk_articles, repo: amandyk/kazakh_wiki_articles,         config: null,         split: train, text_field: null,    block: wiki,  license: cc-by-sa, gated: false, trust_remote_code: false, note: ""}
+
+  # ---------------- dialog / social ----------------
+  - {name: telegram_kkru,    repo: kurumikz/telegram-corpus-russian-kazakh, config: null,      split: train, text_field: null,    block: dialog, license: see-card, gated: false, trust_remote_code: false, note: "KK+RU telegram — KK rows kept by lang filter"}
+  - {name: reviews_2gis,     repo: kkenbbi/kazakh_reviews_2gis,          config: null,         split: train, text_field: null,    block: dialog, license: see-card, gated: false, trust_remote_code: false, note: "2gis reviews"}
+
+  # ---------------- synthetic / instruction (block: synthetic) ----------------
+  - {name: instr_v2,         repo: AmanMussa/kazakh-instruction-v2,      config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: instr_v1,         repo: AmanMussa/kazakh-instruction-v1,      config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: alpaca_taco,      repo: saillab/alpaca_kazakh_taco,           config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: alpaca_clean,     repo: saillab/alpaca-kazakh-cleaned,        config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: dolly_kk,         repo: sabinaasker/kazakh_dolly,             config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: kk_ift,           repo: nurkhan5l/kazakh-ift,                 config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+  - {name: tinystories_kk,   repo: Eraly-ml/TinyStories-kazakh-instruct, config: null,         split: train, text_field: null,    block: synthetic, license: see-card, gated: false, trust_remote_code: false, note: ""}
+
+# Excluded (EVAL — keep out of pretrain, use in exp059, decontaminate in exp055):
+#   jafarisbarov/KazakhMMLU, issai/LLM_Eval_Using_Kazakh,
+#   kz-transformers/{kazakh-constitution-mc,kazakh-dastur-mc,kazakh-unified-national-testing-mc}

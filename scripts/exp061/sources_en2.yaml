@@ -1,0 +1,5 @@
+# exp061 — en boost (model corpus-mix en=35% → en is the dominant domain → collect more).
+# C4 English (allenai/c4 config en, ODC-By, parquet-native) — distinct from FineWeb-Edu (no overlap).
+# Writes into the same `en` block alongside fineweb-edu.
+sources:
+  - {name: en_c4, repo: allenai/c4, config: en, split: train, text_field: text, block: en, gated: false, trust_remote_code: false, note: "C4 English (ODC-By) — en boost for 35% mix share"}

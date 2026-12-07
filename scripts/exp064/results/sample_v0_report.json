@@ -1,0 +1,114 @@
+{
+  "kaz_Cyrl": {
+    "target_chars": 70000000,
+    "unique_chars": 70002804,
+    "repeats": 1,
+    "docs": 17596,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1004964
+  },
+  "tur_Latn": {
+    "target_chars": 70000000,
+    "unique_chars": 70010855,
+    "repeats": 1,
+    "docs": 15968,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1013374
+  },
+  "uzn_Latn": {
+    "target_chars": 70000000,
+    "unique_chars": 70012473,
+    "repeats": 1,
+    "docs": 18798,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1001462
+  },
+  "azj_Latn": {
+    "target_chars": 70000000,
+    "unique_chars": 70065285,
+    "repeats": 1,
+    "docs": 25415,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1002921
+  },
+  "kir_Cyrl": {
+    "target_chars": 70000000,
+    "unique_chars": 70001283,
+    "repeats": 1,
+    "docs": 27489,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1001605
+  },
+  "tuk_Latn": {
+    "target_chars": 70000000,
+    "unique_chars": 70030256,
+    "repeats": 1,
+    "docs": 23237,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1003066
+  },
+  "tat_Cyrl": {
+    "target_chars": 70000000,
+    "unique_chars": 70043337,
+    "repeats": 1,
+    "docs": 12103,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1001515
+  },
+  "bak_Cyrl": {
+    "target_chars": 70000000,
+    "unique_chars": 70001598,
+    "repeats": 1,
+    "docs": 25993,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1000644
+  },
+  "uig_Arab": {
+    "target_chars": 70000000,
+    "unique_chars": 70000161,
+    "repeats": 1,
+    "docs": 16090,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1005094
+  },
+  "crh_Latn": {
+    "target_chars": 15000000,
+    "unique_chars": 15000459,
+    "repeats": 1,
+    "docs": 7030,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1001081
+  },
+  "azb_Arab": {
+    "target_chars": 15000000,
+    "unique_chars": 15274640,
+    "repeats": 1,
+    "docs": 5495,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1032766
+  },
+  "rus_Cyrl": {
+    "target_chars": 120000000,
+    "unique_chars": 120002751,
+    "repeats": 1,
+    "docs": 19114,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1000657
+  },
+  "eng_Latn": {
+    "target_chars": 120000000,
+    "unique_chars": 120003899,
+    "repeats": 1,
+    "docs": 38832,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 1000015
+  },
+  "code": {
+    "target_chars": 100000000,
+    "unique_chars": 100004904,
+    "repeats": 1,
+    "docs": 13648,
+    "dropped_flores_overlap": 0,
+    "heldout_chars": 0
+  }
+}

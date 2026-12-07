@@ -1,0 +1,466 @@
+{
+  "kaz_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 6.798,
+      "text_gb": 23.201,
+      "tokens_b": 3.116,
+      "tokens_per_byte": 0.1343
+    },
+    "hplt3": {
+      "compressed_gb": 8.759,
+      "text_gb": 82.66,
+      "tokens_b": 9.691,
+      "tokens_per_byte": 0.1172
+    },
+    "madlad_clean": {
+      "compressed_gb": 4.052,
+      "text_gb": 15.689,
+      "tokens_b": 2.101,
+      "tokens_per_byte": 0.1339
+    },
+    "wikipedia": {
+      "compressed_gb": 0.181,
+      "text_gb": 0.495,
+      "tokens_b": 0.071,
+      "tokens_per_byte": 0.1433
+    }
+  },
+  "tur_Latn": {
+    "fineweb2": {
+      "compressed_gb": 134.789,
+      "text_gb": 322.789,
+      "tokens_b": 73.977,
+      "tokens_per_byte": 0.2292
+    },
+    "hplt3": {
+      "compressed_gb": 228.895,
+      "text_gb": 1566.5,
+      "tokens_b": 325.539,
+      "tokens_per_byte": 0.2078
+    },
+    "madlad_clean": {
+      "compressed_gb": 79.115,
+      "text_gb": 217.599,
+      "tokens_b": 49.238,
+      "tokens_per_byte": 0.2263
+    },
+    "wikipedia": {
+      "compressed_gb": 0.553,
+      "text_gb": 0.981,
+      "tokens_b": 0.227,
+      "tokens_per_byte": 0.2319
+    }
+  },
+  "uzn_Latn": {
+    "fineweb2": {
+      "compressed_gb": 2.041,
+      "text_gb": 5.057,
+      "tokens_b": 1.251,
+      "tokens_per_byte": 0.2474
+    },
+    "hplt3": {
+      "compressed_gb": 2.748,
+      "text_gb": 26.539,
+      "tokens_b": 6.689,
+      "tokens_per_byte": 0.2521
+    },
+    "madlad_clean": {
+      "compressed_gb": 1.211,
+      "text_gb": 3.433,
+      "tokens_b": 0.826,
+      "tokens_per_byte": 0.2407
+    },
+    "wikipedia": {
+      "compressed_gb": 0.21,
+      "text_gb": 0.396,
+      "tokens_b": 0.101,
+      "tokens_per_byte": 0.2538
+    }
+  },
+  "uzn_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 1.967,
+      "text_gb": 7.0,
+      "tokens_b": 1.498,
+      "tokens_per_byte": 0.214
+    }
+  },
+  "azj_Latn": {
+    "fineweb2": {
+      "compressed_gb": 11.261,
+      "text_gb": 29.726,
+      "tokens_b": 6.458,
+      "tokens_per_byte": 0.2172
+    },
+    "hplt3": {
+      "compressed_gb": 15.142,
+      "text_gb": 117.824,
+      "tokens_b": 21.752,
+      "tokens_per_byte": 0.1846
+    },
+    "madlad_clean": {
+      "compressed_gb": 4.872,
+      "text_gb": 13.833,
+      "tokens_b": 2.9,
+      "tokens_per_byte": 0.2097
+    },
+    "wikipedia": {
+      "compressed_gb": 0.23,
+      "text_gb": 0.431,
+      "tokens_b": 0.093,
+      "tokens_per_byte": 0.2152
+    }
+  },
+  "azb_Arab": {
+    "fineweb2": {
+      "compressed_gb": 0.117,
+      "text_gb": 0.373,
+      "tokens_b": 0.075,
+      "tokens_per_byte": 0.2025
+    },
+    "hplt3": {
+      "compressed_gb": 0.184,
+      "text_gb": 1.577,
+      "tokens_b": 0.285,
+      "tokens_per_byte": 0.1807
+    },
+    "wikipedia": {
+      "compressed_gb": 0.047,
+      "text_gb": 0.2,
+      "tokens_b": 0.043,
+      "tokens_per_byte": 0.2147
+    }
+  },
+  "kir_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 1.468,
+      "text_gb": 4.996,
+      "tokens_b": 0.635,
+      "tokens_per_byte": 0.1271
+    },
+    "hplt3": {
+      "compressed_gb": 2.02,
+      "text_gb": 18.056,
+      "tokens_b": 2.087,
+      "tokens_per_byte": 0.1156
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.697,
+      "text_gb": 2.662,
+      "tokens_b": 0.348,
+      "tokens_per_byte": 0.1306
+    },
+    "wikipedia": {
+      "compressed_gb": 0.064,
+      "text_gb": 0.164,
+      "tokens_b": 0.025,
+      "tokens_per_byte": 0.1543
+    }
+  },
+  "tuk_Latn": {
+    "fineweb2": {
+      "compressed_gb": 0.31,
+      "text_gb": 0.786,
+      "tokens_b": 0.161,
+      "tokens_per_byte": 0.2053
+    },
+    "hplt3": {
+      "compressed_gb": 0.382,
+      "text_gb": 2.565,
+      "tokens_b": 0.513,
+      "tokens_per_byte": 0.2
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.138,
+      "text_gb": 0.416,
+      "tokens_b": 0.087,
+      "tokens_per_byte": 0.21
+    },
+    "wikipedia": {
+      "compressed_gb": 0.007,
+      "text_gb": 0.013,
+      "tokens_b": 0.003,
+      "tokens_per_byte": 0.2464
+    }
+  },
+  "tat_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.513,
+      "text_gb": 1.687,
+      "tokens_b": 0.215,
+      "tokens_per_byte": 0.1277
+    },
+    "hplt3": {
+      "compressed_gb": 1.726,
+      "text_gb": 15.377,
+      "tokens_b": 2.037,
+      "tokens_per_byte": 0.1325
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.518,
+      "text_gb": 1.845,
+      "tokens_b": 0.254,
+      "tokens_per_byte": 0.1377
+    },
+    "wikipedia": {
+      "compressed_gb": 0.129,
+      "text_gb": 0.559,
+      "tokens_b": 0.171,
+      "tokens_per_byte": 0.3058
+    }
+  },
+  "bak_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.29,
+      "text_gb": 0.935,
+      "tokens_b": 0.114,
+      "tokens_per_byte": 0.1223
+    },
+    "hplt3": {
+      "compressed_gb": 0.418,
+      "text_gb": 3.948,
+      "tokens_b": 0.463,
+      "tokens_per_byte": 0.1174
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.162,
+      "text_gb": 0.584,
+      "tokens_b": 0.078,
+      "tokens_per_byte": 0.1336
+    },
+    "wikipedia": {
+      "compressed_gb": 0.123,
+      "text_gb": 0.296,
+      "tokens_b": 0.044,
+      "tokens_per_byte": 0.1488
+    }
+  },
+  "uig_Arab": {
+    "fineweb2": {
+      "compressed_gb": 0.329,
+      "text_gb": 1.162,
+      "tokens_b": 0.153,
+      "tokens_per_byte": 0.132
+    },
+    "hplt3": {
+      "compressed_gb": 1.046,
+      "text_gb": 7.395,
+      "tokens_b": 1.803,
+      "tokens_per_byte": 0.2438
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.244,
+      "text_gb": 0.926,
+      "tokens_b": 0.135,
+      "tokens_per_byte": 0.1456
+    },
+    "wikipedia": {
+      "compressed_gb": 0.018,
+      "text_gb": 0.042,
+      "tokens_b": 0.007,
+      "tokens_per_byte": 0.1711
+    }
+  },
+  "crh_Latn": {
+    "fineweb2": {
+      "compressed_gb": 0.041,
+      "text_gb": 0.11,
+      "tokens_b": 0.024,
+      "tokens_per_byte": 0.2132
+    },
+    "hplt3": {
+      "compressed_gb": 0.145,
+      "text_gb": 0.804,
+      "tokens_b": 0.238,
+      "tokens_per_byte": 0.2961
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.004,
+      "text_gb": 0.014,
+      "tokens_b": 0.003,
+      "tokens_per_byte": 0.2158
+    },
+    "wikipedia": {
+      "compressed_gb": 0.004,
+      "text_gb": 0.01,
+      "tokens_b": 0.003,
+      "tokens_per_byte": 0.2755
+    }
+  },
+  "kaa_Latn": {
+    "fineweb2": {
+      "compressed_gb": 0.005,
+      "text_gb": 0.013,
+      "tokens_b": 0.004,
+      "tokens_per_byte": 0.3551
+    },
+    "madlad_clean": {
+      "compressed_gb": 1.038,
+      "text_gb": 3.982,
+      "tokens_b": 0.868,
+      "tokens_per_byte": 0.218
+    },
+    "wikipedia": {
+      "compressed_gb": 0.003,
+      "text_gb": 0.005,
+      "tokens_b": 0.002,
+      "tokens_per_byte": 0.346
+    }
+  },
+  "sah_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.161,
+      "text_gb": 0.534,
+      "tokens_b": 0.125,
+      "tokens_per_byte": 0.2335
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.072,
+      "text_gb": 0.271,
+      "tokens_b": 0.067,
+      "tokens_per_byte": 0.2465
+    },
+    "wikipedia": {
+      "compressed_gb": 0.022,
+      "text_gb": 0.048,
+      "tokens_b": 0.012,
+      "tokens_per_byte": 0.2454
+    }
+  },
+  "chv_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.139,
+      "text_gb": 0.441,
+      "tokens_b": 0.131,
+      "tokens_per_byte": 0.2972
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.086,
+      "text_gb": 0.308,
+      "tokens_b": 0.091,
+      "tokens_per_byte": 0.2955
+    },
+    "wikipedia": {
+      "compressed_gb": 0.03,
+      "text_gb": 0.082,
+      "tokens_b": 0.024,
+      "tokens_per_byte": 0.3002
+    }
+  },
+  "tyv_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.031,
+      "text_gb": 0.114,
+      "tokens_b": 0.024,
+      "tokens_per_byte": 0.2135
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.017,
+      "text_gb": 0.07,
+      "tokens_b": 0.015,
+      "tokens_per_byte": 0.2104
+    },
+    "wikipedia": {
+      "compressed_gb": 0.007,
+      "text_gb": 0.014,
+      "tokens_b": 0.003,
+      "tokens_per_byte": 0.2196
+    }
+  },
+  "kjh_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.002,
+      "text_gb": 0.006,
+      "tokens_b": 0.001,
+      "tokens_per_byte": 0.2168
+    }
+  },
+  "gag_Latn": {
+    "fineweb2": {
+      "compressed_gb": 0.012,
+      "text_gb": 0.029,
+      "tokens_b": 0.009,
+      "tokens_per_byte": 0.3174
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.002,
+      "text_gb": 0.006,
+      "tokens_b": 0.002,
+      "tokens_per_byte": 0.3196
+    },
+    "wikipedia": {
+      "compressed_gb": 0.001,
+      "text_gb": 0.002,
+      "tokens_b": 0.001,
+      "tokens_per_byte": 0.3493
+    }
+  },
+  "nog_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.003,
+      "text_gb": 0.009,
+      "tokens_b": 0.002,
+      "tokens_per_byte": 0.1814
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.001,
+      "text_gb": 0.003,
+      "tokens_b": 0.001,
+      "tokens_per_byte": 0.1804
+    }
+  },
+  "kum_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.01,
+      "text_gb": 0.039,
+      "tokens_b": 0.008,
+      "tokens_per_byte": 0.2082
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.006,
+      "text_gb": 0.023,
+      "tokens_b": 0.005,
+      "tokens_per_byte": 0.2073
+    }
+  },
+  "krc_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.01,
+      "text_gb": 0.034,
+      "tokens_b": 0.007,
+      "tokens_per_byte": 0.2184
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.01,
+      "text_gb": 0.038,
+      "tokens_b": 0.008,
+      "tokens_per_byte": 0.2086
+    },
+    "wikipedia": {
+      "compressed_gb": 0.002,
+      "text_gb": 0.005,
+      "tokens_b": 0.001,
+      "tokens_per_byte": 0.2125
+    }
+  },
+  "alt_Cyrl": {
+    "fineweb2": {
+      "compressed_gb": 0.008,
+      "text_gb": 0.031,
+      "tokens_b": 0.007,
+      "tokens_per_byte": 0.2332
+    },
+    "madlad_clean": {
+      "compressed_gb": 0.004,
+      "text_gb": 0.016,
+      "tokens_b": 0.004,
+      "tokens_per_byte": 0.2328
+    },
+    "wikipedia": {
+      "compressed_gb": 0.003,
+      "text_gb": 0.007,
+      "tokens_b": 0.002,
+      "tokens_per_byte": 0.2596
+    }
+  }
+}

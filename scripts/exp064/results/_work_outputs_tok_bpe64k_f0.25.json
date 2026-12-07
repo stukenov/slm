@@ -1,0 +1,128 @@
+{
+  "spec": "/work/outputs/tok/bpe64k_f0.25",
+  "kaz_Cyrl": {
+    "tokens": 33557,
+    "words": 17349,
+    "fertility": 1.9342,
+    "chars_per_token": 4.036,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "tur_Latn": {
+    "tokens": 34579,
+    "words": 17609,
+    "fertility": 1.9637,
+    "chars_per_token": 3.927,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "uzn_Latn": {
+    "tokens": 39140,
+    "words": 18209,
+    "fertility": 2.1495,
+    "chars_per_token": 3.815,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "azj_Latn": {
+    "tokens": 36146,
+    "words": 19105,
+    "fertility": 1.892,
+    "chars_per_token": 3.978,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "kir_Cyrl": {
+    "tokens": 33747,
+    "words": 17458,
+    "fertility": 1.933,
+    "chars_per_token": 4.017,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "tuk_Latn": {
+    "tokens": 36439,
+    "words": 17921,
+    "fertility": 2.0333,
+    "chars_per_token": 3.849,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "tat_Cyrl": {
+    "tokens": 33409,
+    "words": 18094,
+    "fertility": 1.8464,
+    "chars_per_token": 3.989,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "bak_Cyrl": {
+    "tokens": 33576,
+    "words": 17949,
+    "fertility": 1.8706,
+    "chars_per_token": 3.968,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "uig_Arab": {
+    "tokens": 36401,
+    "words": 17699,
+    "fertility": 2.0567,
+    "chars_per_token": 3.859,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "crh_Latn": {
+    "tokens": 38214,
+    "words": 17958,
+    "fertility": 2.128,
+    "chars_per_token": 3.519,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "azb_Arab": {
+    "tokens": 50402,
+    "words": 17603,
+    "fertility": 2.8633,
+    "chars_per_token": 2.324,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "rus_Cyrl": {
+    "tokens": 37314,
+    "words": 19655,
+    "fertility": 1.8984,
+    "chars_per_token": 3.808,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "eng_Latn": {
+    "tokens": 32663,
+    "words": 21901,
+    "fertility": 1.4914,
+    "chars_per_token": 4.04,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "stress": {
+    "tokens": 300,
+    "words": 111,
+    "fertility": 2.7027,
+    "chars_per_token": 2.13,
+    "unk": 0,
+    "roundtrip": 1.0
+  },
+  "code": {
+    "tokens": 6929,
+    "words": 1905,
+    "fertility": 3.6373,
+    "chars_per_token": 2.631,
+    "unk": 2,
+    "roundtrip": 1.0
+  },
+  "summary": {
+    "core9_avg": 1.9644,
+    "core9_parity": 1.164,
+    "roundtrip_min": 1.0
+  }
+}
